@@ -1,0 +1,1 @@
+Drop your Screener.in export here (needs NSE Code). For GitHub, put the date in the name, e.g. screener_2026-12-02.csv

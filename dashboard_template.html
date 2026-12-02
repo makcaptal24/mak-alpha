@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAK Alpha | Fundamental Rebalance Dashboard | MAK Capital</title>
+<style>
+:root{--navy:#004964;--green:#00713B;--copper:#C5702B;--ink:#12232E;--muted:#5B6B76;--line:#E1E7EC;--bg:#F4F7F9;--card:#fff;
+--red:#B3261E;--amber:#B26A00;--teal:#3E8E9E;--grey:#8A97A0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0}
+.wm img{width:min(70vw,640px);opacity:.07}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 14px 40px}
+header{background:#fff;border-bottom:3px solid var(--copper);position:relative;z-index:2}
+.hd{max-width:1240px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hd img{height:54px}
+.hd .t{flex:1;min-width:220px}
+.hd h1{margin:0;font-size:20px;color:var(--navy);letter-spacing:.3px}
+.hd .tag{color:var(--copper);font-weight:600;font-size:13px}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;background:#E9F2F5;color:var(--navy);font-size:12px;font-weight:600}
+.survwarn{background:#FFF4E5;color:#7A4A00;border-bottom:1px solid #F0D3A8;text-align:center;padding:8px 12px;font-size:13px;position:relative;z-index:2}
+.tg{display:inline-block;margin:1px 3px 1px 0;padding:1px 6px;border-radius:4px;background:#FBE9E7;color:var(--red);font-size:11px;font-weight:700}
+.demo{background:var(--red);color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:relative;z-index:2}
+h2{font-size:16px;color:var(--navy);margin:22px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 small{font-weight:500;color:var(--muted);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.kpi .v{font-size:22px;font-weight:700;color:var(--navy)}.kpi .l{font-size:12px;color:var(--muted)}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--navy);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--navy);padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin-right:6px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 8px;font-size:12px;white-space:nowrap;position:sticky;top:0}
+th.s{cursor:pointer}
+td{padding:7px 8px;white-space:nowrap;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13px}
+tr.hl:hover{background:#F0F6F9}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sym{font-weight:700;color:var(--navy)}.sub{color:var(--muted);font-size:11.5px}
+.b{display:inline-block;min-width:50px;text-align:center;border-radius:5px;padding:2px 8px;font-weight:700;font-size:12px;color:#fff}
+.BUY{background:var(--green)}.SELL{background:var(--red)}.HOLD{background:var(--navy)}
+.pos{color:var(--green);font-weight:600}.neg{color:var(--red);font-weight:600}
+.mini{display:inline-flex;gap:2px;align-items:flex-end;height:22px}
+.mini i{display:block;width:9px;background:#E3E9ED;border-radius:2px;position:relative;height:22px}
+.mini i u{position:absolute;left:0;right:0;bottom:0;border-radius:2px}
+.sc{display:inline-block;min-width:44px;text-align:center;font-weight:700;border-radius:6px;padding:2px 6px;color:#fff}
+.alert{background:#FFF4E5;border-left:4px solid var(--amber);padding:8px 10px;border-radius:6px;margin:8px 0;font-size:13px}
+.ok{background:#E8F5EE;border-left:4px solid var(--green);padding:8px 10px;border-radius:6px;margin:8px 0;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.two{grid-template-columns:1fr}.hd img{height:44px}.hd h1{font-size:17px}}
+.secbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12.5px}
+.secbar .nm{width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secbar .bar{flex:1;background:#E9EEF1;border-radius:4px;height:12px}
+.secbar .bar i{display:block;height:12px;border-radius:4px;background:var(--copper)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.filters input,.filters select{padding:8px;border:1px solid var(--line);border-radius:6px;font-size:13px;background:#fff}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}
+.pager button{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:6px 12px;font-weight:600;cursor:pointer}
+.det td{background:#F8FAFB;font-size:12.5px}
+.det .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--navy)}
+details ul{margin:6px 0;padding-left:20px}details li{margin:3px 0}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted)}
+footer .sg{color:var(--navy);font-weight:700;font-size:13px}footer .tg{color:var(--copper);font-weight:600}
+.hist{width:100%;height:120px}
+table.perf td,table.perf th{font-size:12.5px}
+table.perf td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+table.perf th:first-child{position:sticky;left:0;z-index:2}
+table.perf tr.sel td:first-child{background:#E6F1F5}
+tr.sel td{background:#E6F1F5;font-weight:600}
+.EXIT{background:var(--red)}
+.curve{display:block;width:100%}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:2px 0 6px;flex-wrap:wrap}
+.lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.note{font-size:12px;color:var(--muted);margin:6px 2px}
+@media print{.ctl,.filters,.pager{display:none}.wm img{opacity:.06}}
+</style>
+</head>
+<body>
+<div class="wm"><img alt="" src="data:image/png;base64,__LOGO__"></div>
+<div id="demo"></div>
+<div id="survbar"></div>
+<header><div class="hd">
+  <img alt="MAK Capital" src="data:image/png;base64,__LOGO__">
+  <div class="t"><h1>MAK ALPHA &nbsp;|&nbsp; Fundamental Rebalance Dashboard</h1>
+  <div class="tag">Growing Wealth Together</div></div>
+  <div><span class="chip" id="dd"></span></div>
+</div></header>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <div class="ctl">
+    <div><span class="lbl">STOCKS IN PORTFOLIO</span><span class="seg" id="segN"></span></div>
+    <div><span class="lbl">REBALANCE</span><span class="seg" id="segF"></span></div>
+  </div>
+
+  <h2>Return and Drawdown <small id="perfInfo"></small></h2>
+  <div class="card tw"><table class="perf" id="perf"></table></div>
+  <div class="note" id="perfNote"></div>
+
+  <h2>Equity Curve <small id="curveInfo"></small></h2>
+  <div class="card"><div class="lg"><span><i style="background:var(--navy)"></i>Model portfolio</span><span><i style="background:var(--copper)"></i><span id="bnm"></span> (rebased)</span><span><i style="background:var(--red)"></i>Drawdown</span></div><div id="curve"></div></div>
+
+  <h2>Rebalance Desk <small id="deskInfo"></small></h2>
+  <div id="desk"></div>
+
+  <h2>Current Holdings <small id="pfInfo"></small></h2>
+  <div class="grid2">
+    <div class="card tw" id="pf"></div>
+    <div class="card two"><div><b style="color:var(--navy)">Allocation by sector</b><div id="secmix"></div></div>
+      <div><b style="color:var(--navy)">Portfolio snapshot</b><div id="snap"></div></div></div>
+  </div>
+
+  <h2>Closed Trades <small id="clInfo"></small></h2>
+  <div class="card tw" id="closed"></div>
+
+  <h2>Ranked Universe <small id="uniInfo"></small></h2>
+  <div class="legend" id="legend"></div>
+  <div class="filters">
+    <input id="q" placeholder="Search stock / sector">
+    <select id="fsec"></select>
+    <select id="ftr"><option value="">All tracks</option><option value="standard">Standard</option><option value="bfsi">BFSI</option><option value="cyclical">Cyclical</option><option value="growth">Growth / new-age</option></select>
+    <select id="fel"><option value="el">Eligible only</option><option value="">Eligible + rejected</option><option value="no">Rejected only</option></select>
+  </div>
+  <div class="card tw"><table id="uni"></table></div>
+  <div class="pager"><button id="pp">&larr; Prev</button><span id="pg"></span><button id="pn">Next &rarr;</button></div>
+
+  <h2>Score distribution <small>(all scored stocks)</small></h2>
+  <div class="card"><svg id="hist" class="hist" viewBox="0 0 600 120" preserveAspectRatio="none"></svg></div>
+
+  <details class="card"><summary>How the score and the rebalance work</summary>
+    <ul>
+      <li><b>Universe:</b> every NSE-listed equity with market cap above Rs <span id="cMc"></span> crore on the day's EOD price, with enough daily turnover to trade.</li>
+      <li><b>Score (0-100):</b> Quality (ROCE, ROE, debt, interest cover) &bull; Growth (sales and profit CAGR, latest profit growth) &bull; Cash (CFO/PAT, free cash flow) &bull; Valuation (PEG, earnings yield over the G-Sec, EV/EBITDA) &bull; Ownership (promoter holding, pledge).</li>
+      <li><b>Separate parameters</b> for BFSI (ROE, ROA, P/B), Cyclicals (through-cycle ROCE, EV/EBITDA, P/B) and <b>Growth / new-age</b> stocks (sales growth 25%+ with an expensive PE or a recent loss): judged on growth-adjusted valuation (PEG below 2, or EV/Sales per growth-point for loss-makers), improving margins and profit, improving cash flow, low debt or net cash, a cash runway of 2+ years for loss-makers, pledge 5% or less and Piotroski 5+. Growth stocks can fill at most 30% of a portfolio's slots.</li>
+      <li><b>Kill filters first (standard stocks):</b> average ROCE 15%+, debt/equity up to 1, interest cover 4x+, CFO/PAT 0.8+, no loss year, pledge up to 10%, <b>PEG below 2</b>, sales growth 10%+, profit growth 12%+, EPS growth 10%+ (all three also up in the latest year), operating cash flow <b>never negative and rising</b>, Piotroski F-score above 6 (from your Screener file), plus liquidity and enough data. Cyclicals use slightly looser limits; banks and NBFCs use ROE 12%+ and skip the cash-flow rules. Failing any one means not eligible, whatever the score.</li>
+      <li><b>Entry bar:</b> a stock needs a score of 65+ to be bought (it is sold only below 50, so there is a buffer). If too few stocks qualify, the empty slots stay in cash.</li>
+      <li><b>Exchange surveillance:</b> any stock under NSE's ASM or GSM framework, or restricted to a 2% or 5% price band, is excluded outright, and a current holding that gets pulled in is flagged for review and sold at the next rebalance.</li>
+      <li><b>Entry:</b> new stocks are bought <u>only on rebalance days</u> (weekly, monthly or quarterly, your choice), the best-ranked eligible names first, equal rupee amount per slot, sector cap <span id="cCap"></span> of the slots. A stock stopped out or exited is not bought again for <span id="cCool"></span> days.</li>
+      <li><b>Exit - any day:</b> (1) EOD close <span id="cSL"></span> or more below the entry price (stop-loss); (2) it fails a kill-filter, including ASM / GSM / 2-5% band; (3) its score falls below <span id="cMin"></span>; (4) its rank slips beyond N x <span id="cRk"></span>. An exited slot stays in cash until the next rebalance day.</li>
+      <li><b>Returns and drawdown</b> are tracked in rupees and percent from the day each model started, marked to the EOD close, after <span id="cCost"></span> cost on each buy and sell. Drawdown is measured from the model's highest value so far. Fills are assumed at the EOD close; in practice you would trade the next morning, so real fills will differ a little.</li>
+      <li><b>Data:</b> EOD prices daily; fundamentals refreshed every few weeks and after results. Scores are only as good as the underlying statements, so confirm the final shortlist with a full MAK Scan before acting.</li>
+    </ul>
+  </details>
+
+  <footer>
+    <div id="nodata"></div>
+    <p><i>Educational model-portfolio output from a rules-based fundamental screen. It is not a recommendation to buy or sell any security. Please consult your advisor, and do your own research, before investing. Past performance does not guarantee future returns.</i></p>
+    <p class="sg">Mandarr A Kashikar</p>
+    <p class="tg">MAK Capital &mdash; Growing Wealth Together</p>
+    <p>AMFI Registered Mutual Fund Distributor (ARN 122685)</p>
+  </footer>
+</div>
+
+<script>
+const D = __DATA__;
+const S = {}; D.stocks.forEach(x => S[x.s] = x);
+const BC = ["#004964", "#00713B", "#3E8E9E", "#C5702B", "#8A97A0"];
+const BN = D.buckets;
+let N = 10, FQ = "monthly", PG = 0, SORT = "rk", DIR = 1, OPEN = null;
+const $ = id => document.getElementById(id);
+const fm = (x, d = 1) => (x == null || isNaN(x)) ? "–" : Number(x).toFixed(d);
+const pc = (x, d = 1) => x == null ? "–" : (x * 100).toFixed(d) + "%";
+const inr = x => x == null ? "–" : "₹" + Number(x).toLocaleString("en-IN", {maximumFractionDigits: 1});
+const cr = x => x == null ? "–" : Number(x).toLocaleString("en-IN", {maximumFractionDigits: 0});
+const dfmt = s => { if (!s) return "–"; const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-GB", {day: "2-digit", month: "short", year: "numeric"}); };
+const scc = v => v >= 75 ? "var(--green)" : v >= 60 ? "#3E8E9E" : v >= 45 ? "var(--amber)" : "var(--grey)";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+function mini(st) {
+  return '<span class="mini" title="' + BN.map((b, i) => b + " " + (st.b[i] == null ? "n/a" : Math.round(st.b[i] * 100) + "%")).join("  ") + '">' +
+    st.b.map((v, i) => '<i><u style="height:' + (v == null ? 0 : Math.round(v * 100)) + '%;background:' + BC[i] + '"></u></i>').join("") + '</span>';
+}
+function scoreChip(v) { return v == null ? "–" : '<span class="sc" style="background:' + scc(v) + '">' + v.toFixed(1) + '</span>'; }
+
+const rs = x => x == null ? "\u2013" : (x < 0 ? "-" : "") + "\u20B9" + Math.abs(x).toLocaleString("en-IN", {maximumFractionDigits: 0});
+const rsS = x => x == null ? "\u2013" : (x > 0 ? "+" : "") + rs(x);
+const pcs = (x, d = 2) => x == null ? "\u2013" : (x > 0 ? "+" : "") + (x * 100).toFixed(d) + "%";
+const cl = x => x == null || x === 0 ? "" : x > 0 ? "pos" : "neg";
+const CF = D.config;
+const FN = {weekly: "Weekly", fortnightly: "Fortnightly", monthly: "Monthly", quarterly: "Quarterly"};
+const PK = () => D.portfolios["N" + N + "_" + FQ];
+
+function header() {
+  const m = D.meta;
+  $("dd").textContent = "EOD data as on " + dfmt(m.data_date);
+  if (m.demo) $("demo").innerHTML = '<div class="demo">DEMO DATA &mdash; synthetic stocks and simulated history, created only to preview the layout. Not real market data or real returns. Do not act on or forward this.</div>';
+  const st = m.surv_status || {}, nm = {asm: "ASM", gsm: "GSM", bands: "2%/5% price-band"};
+  const bad = Object.keys(nm).filter(k => !st[k] || st[k].state !== "ok");
+  if (bad.length) {
+    $("survbar").innerHTML = '<div class="survwarn"><b>Surveillance check incomplete.</b> ' + bad.map(k => !st[k] || st[k].state === "missing" ? nm[k] + " list could not be loaded, so that filter is NOT applied" : nm[k] + " list is stale (dated " + dfmt(st[k].asof) + "), last known list used").join("; ") + '. Check these stocks on the NSE site before acting.</div>';
+  }
+  if (!m.demo) {
+    const sa = m.screener_age;
+    if (sa === null || sa === undefined) $("survbar").innerHTML += '<div class="survwarn"><b>No Screener export loaded.</b> ROCE, growth and pledge are using only 3-4 years of Yahoo data. Export from screener.in and leave the file in Downloads for stronger numbers.</div>';
+    else if (sa > 35) $("survbar").innerHTML += '<div class="survwarn"><b>Screener data is ' + sa + ' days old.</b> Export a fresh file from screener.in (it is picked up automatically from Downloads).</div>';
+  }
+  const best = D.stocks.find(x => x.rk === 1);
+  $("kpis").innerHTML = [
+    [m.universe_total, "NSE equity symbols"], [m.mcap_ok, "Above \u20B9" + CF.min_mcap + " cr"],
+    [m.scored, "Scored"], [m.eligible, "Pass all kill-filters"], [m.surv_removed == null ? 0 : m.surv_removed, "Removed: ASM / GSM / 2-5% band"], [best ? best.s : "\u2013", "Top-ranked today"]
+  ].map(k => '<div class="card kpi"><div class="v">' + k[0] + '</div><div class="l">' + k[1] + '</div></div>').join("");
+  $("cMc").textContent = CF.min_mcap; $("cCap").textContent = Math.round(CF.cap * 100) + "%";
+  $("cSL").textContent = Math.round(CF.sl * 100) + "%"; $("cMin").textContent = CF.exit_min; $("cRk").textContent = CF.exit_rank;
+  $("cCost").textContent = (CF.cost * 100).toFixed(2) + "%"; $("cCool").textContent = CF.cooldown; $("bnm").textContent = CF.bench;
+  $("legend").innerHTML = BN.map((b, i) => '<span style="--c:' + BC[i] + '">' + b + '</span>').join("");
+  $("nodata").innerHTML = m.no_pledge_data ? '<p>Promoter pledge data is available only when a Screener export is placed in the screener_export folder; for ' + m.no_pledge_data + ' stocks it is currently not available and is skipped in the score and filters.</p>' : "";
+  $("segN").innerHTML = CF.sizes.map(n => '<button data-n="' + n + '">Top ' + n + '</button>').join("");
+  $("segF").innerHTML = CF.freqs.map(n => '<button data-f="' + n + '">' + (FN[n] || n) + '</button>').join("");
+  $("segN").onclick = e => { if (e.target.dataset.n) { N = +e.target.dataset.n; renderPF(); } };
+  $("segF").onclick = e => { if (e.target.dataset.f) { FQ = e.target.dataset.f; renderPF(); } };
+  $("perf").onclick = e => { const tr = e.target.closest("tr[data-k]"); if (tr) { const k = tr.dataset.k.split("_"); N = +k[0].slice(1); FQ = k[1]; renderPF(); } };
+  const secs = [...new Set(D.stocks.map(x => x.sec))].sort();
+  $("fsec").innerHTML = '<option value="">All sectors</option>' + secs.map(s => '<option>' + esc(s) + '</option>').join("");
+  ["q", "fsec", "ftr", "fel"].forEach(id => $(id).oninput = () => { PG = 0; renderUni(); });
+  $("pp").onclick = () => { if (PG > 0) { PG--; renderUni(); } };
+  $("pn").onclick = () => { PG++; renderUni(); };
+}
+
+function renderPerf() {
+  let t = '<tr><th>Model</th><th class="n">Value</th><th class="n">Return \u20B9</th><th class="n">Return %</th><th class="n">Realised \u20B9</th><th class="n">Unrealised \u20B9</th><th class="n">Max drawdown \u20B9</th><th class="n">Max drawdown %</th><th class="n">Current DD \u20B9</th><th class="n">Current DD %</th><th class="n">' + esc(CF.bench) + ' %</th><th class="n">Stocks</th><th class="n">Trades</th></tr>';
+  CF.sizes.forEach(n => CF.freqs.forEach(f => {
+    const P = D.portfolios["N" + n + "_" + f]; if (!P) return;
+    t += '<tr class="hl' + (n === N && f === FQ ? " sel" : "") + '" data-k="N' + n + "_" + f + '" style="cursor:pointer"><td><b>Top ' + n + '</b> \u00B7 ' + (FN[f] || f) + '</td>' +
+      '<td class="n">' + rs(P.value) + '</td><td class="n ' + cl(P.ret_abs) + '">' + rsS(P.ret_abs) + '</td><td class="n ' + cl(P.ret_pct) + '">' + pcs(P.ret_pct) + '</td>' +
+      '<td class="n ' + cl(P.realised) + '">' + rsS(P.realised) + '</td><td class="n ' + cl(P.unrealised) + '">' + rsS(P.unrealised) + '</td>' +
+      '<td class="n ' + (P.maxdd_abs ? "neg" : "") + '">' + (P.maxdd_abs ? "-" : "") + rs(P.maxdd_abs) + '</td><td class="n ' + (P.maxdd_pct ? "neg" : "") + '">' + (P.maxdd_pct ? "-" : "") + (P.maxdd_pct * 100).toFixed(2) + '%</td>' +
+      '<td class="n ' + (P.dd_abs > 0.5 ? "neg" : "") + '">' + (P.dd_abs > 0.5 ? "-" : "") + rs(P.dd_abs) + '</td><td class="n ' + (P.dd_pct > 0 ? "neg" : "") + '">' + (P.dd_pct > 0 ? "-" : "") + (P.dd_pct * 100).toFixed(2) + '%</td>' +
+      '<td class="n ' + cl(P.bench_pct) + '">' + pcs(P.bench_pct) + '</td><td class="n">' + P.holdings.length + "/" + n + '</td><td class="n">' + P.trades + '</td></tr>';
+  }));
+  $("perf").innerHTML = t;
+  const P0 = PK();
+  $("perfInfo").textContent = "each model starts with " + rs(CF.capital) + " \u00B7 tracked from " + dfmt(P0 ? P0.start : null) + " \u00B7 after costs \u00B7 click a row to open it";
+  $("perfNote").textContent = "Drawdown = fall from the model's highest value so far. Returns are model results marked at the EOD close and are not a guarantee of future returns.";
+}
+
+function pathOf(pts) { return pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" "); }
+function renderCurve(P) {
+  const nav = P.nav;
+  if (nav.length < 2) { $("curve").innerHTML = '<div class="sub" style="padding:14px">Tracking starts on ' + dfmt(P.start) + '. The curve adds one point with every daily run.</div>'; $("curveInfo").textContent = ""; return; }
+  const W = 640, H = 190, L = 56, R = 8, T = 8, B = 20;
+  const fb = (nav.find(x => x[2]) || [])[2];
+  const bench = nav.map(x => (x[2] && fb) ? CF.capital * x[2] / fb : null);
+  const vals = nav.map(x => x[1]);
+  const all = vals.concat(bench.filter(x => x != null));
+  let lo = Math.min(...all), hi = Math.max(...all); const padv = (hi - lo) * 0.08 || 1; lo -= padv; hi += padv;
+  const X = i => L + (W - L - R) * i / (nav.length - 1), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const base = Y(CF.capital);
+  let svg = '<svg class="curve" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="height:210px">';
+  [0, 0.5, 1].forEach(f => { const v = lo + (hi - lo) * f, y = Y(v); svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#E1E7EC"/><text x="' + (L - 4) + '" y="' + (y + 3) + '" font-size="9" text-anchor="end" fill="#5B6B76">' + (v / 1e5).toFixed(1) + 'L</text>'; });
+  if (base > T && base < H - B) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + base + '" y2="' + base + '" stroke="#8A97A0" stroke-dasharray="3 3"/>';
+  const bp = bench.map((v, i) => v == null ? null : [X(i), Y(v)]).filter(Boolean);
+  if (bp.length > 1) svg += '<path d="' + pathOf(bp) + '" fill="none" stroke="#C5702B" stroke-width="1.6" stroke-dasharray="4 3"/>';
+  svg += '<path d="' + pathOf(vals.map((v, i) => [X(i), Y(v)])) + '" fill="none" stroke="#004964" stroke-width="2.2"/>';
+  svg += '<text x="' + L + '" y="' + (H - 5) + '" font-size="9" fill="#5B6B76">' + dfmt(nav[0][0]) + '</text><text x="' + (W - R) + '" y="' + (H - 5) + '" font-size="9" text-anchor="end" fill="#5B6B76">' + dfmt(nav[nav.length - 1][0]) + '</text></svg>';
+  let pk = vals[0]; const dd = vals.map(v => { pk = Math.max(pk, v); return (v / pk - 1) * 100; });
+  const mn = Math.min(...dd, -0.5), H2 = 70;
+  let s2 = '<svg class="curve" viewBox="0 0 ' + W + ' ' + H2 + '" preserveAspectRatio="none" style="height:80px"><text x="' + (L - 4) + '" y="10" font-size="9" text-anchor="end" fill="#5B6B76">0%</text><text x="' + (L - 4) + '" y="' + (H2 - 4) + '" font-size="9" text-anchor="end" fill="#B3261E">' + mn.toFixed(1) + '%</text>';
+  const pts = dd.map((v, i) => [X(i), 6 + (H2 - 14) * (v / mn)]);
+  s2 += '<path d="M' + X(0) + ' 6 ' + pts.map(p => "L" + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ") + ' L' + X(nav.length - 1) + ' 6 Z" fill="#B3261E" fill-opacity=".22" stroke="#B3261E" stroke-width="1"/></svg>';
+  $("curve").innerHTML = svg + s2;
+  $("curveInfo").textContent = "Top " + N + " \u00B7 " + (FN[FQ] || FQ) + " \u00B7 " + nav.length + " daily points";
+}
+
+function renderPF() {
+  [...$("segN").children].forEach(b => b.classList.toggle("on", +b.dataset.n === N));
+  [...$("segF").children].forEach(b => b.classList.toggle("on", b.dataset.f === FQ));
+  renderPerf();
+  const P = PK(); if (!P) return;
+  renderCurve(P);
+  let h = "";
+  $("deskInfo").textContent = "Top " + N + " \u00B7 " + (FN[FQ] || FQ) + " \u00B7 last rebalance " + dfmt(P.last) + " \u00B7 next entry day " + dfmt(P.next);
+  if (P.due_today) h += '<div class="ok"><b>Rebalance day.</b> Entries made today at the EOD close. Exits can still happen on any day.</div>';
+  else h += '<div class="ok"><b>Not an entry day.</b> New stocks are bought only on rebalance days (next: ' + dfmt(P.next) + '). Exits happen any day when a criterion fails or the ' + Math.round(CF.sl * 100) + '% stop-loss is hit.</div>';
+  if (P.vac > 0) h += '<div class="alert"><b>' + P.vac + ' of ' + N + ' slots empty.</b> ' + rs(P.cash) + ' is in cash and will be deployed on the next rebalance day.</div>';
+  P.holdings.filter(x => x.review).forEach(x => h += '<div class="alert"><b>Review ' + esc(x.s) + ':</b> ' + esc(x.review) + '. It will be exited as soon as an exit criterion confirms.</div>');
+  h += '<div class="card tw"><table><tr><th>Date</th><th>Action</th><th>Stock</th><th class="n">Price</th><th class="n">Qty</th><th class="n">P&amp;L \u20B9</th><th class="n">P&amp;L %</th><th>Reason</th></tr>';
+  if (!P.events.length) h += '<tr><td colspan="8" class="sub">No trades yet.</td></tr>';
+  P.events.slice(0, 15).forEach(e => {
+    h += '<tr class="hl"><td>' + dfmt(e.d) + '</td><td><span class="b ' + e.a + '">' + e.a + '</span></td><td><span class="sym">' + esc(e.s) + '</span><div class="sub">' + esc(e.n || "") + '</div></td><td class="n">' + inr(e.p) + '</td><td class="n">' + e.q + '</td>' +
+      '<td class="n ' + cl(e.pnl) + '">' + (e.a === "EXIT" ? rsS(e.pnl) : "\u2013") + '</td><td class="n ' + cl(e.pct) + '">' + (e.a === "EXIT" ? pcs(e.pct) : "\u2013") + '</td><td>' + esc(e.why) + '</td></tr>';
+  });
+  $("desk").innerHTML = h + "</table></div>";
+
+  $("pfInfo").textContent = P.holdings.length + " of " + N + " slots \u00B7 cash " + rs(P.cash);
+  let t = '<table><tr><th>Stock</th><th class="n">Qty</th><th>Entry</th><th class="n">Entry \u20B9</th><th class="n">CMP</th><th class="n">Invested</th><th class="n">Value</th><th class="n">P&amp;L \u20B9</th><th class="n">P&amp;L %</th><th class="n">Stop-loss</th><th class="n">Wt %</th><th class="n">Rank</th><th class="n">Score</th><th>Q G C V O</th></tr>';
+  const secs = {}; let ssc = 0, sw = 0;
+  P.holdings.forEach(x => {
+    const s = S[x.s];
+    t += '<tr class="hl"><td><span class="sym">' + esc(x.s) + '</span><div class="sub">' + esc(x.n) + '</div></td><td class="n">' + x.q + '</td><td>' + dfmt(x.ed) + '</td><td class="n">' + inr(x.ep) + '</td><td class="n">' + inr(x.px) + '</td>' +
+      '<td class="n">' + rs(x.cost) + '</td><td class="n">' + rs(x.val) + '</td><td class="n ' + cl(x.pnl) + '">' + rsS(x.pnl) + '</td><td class="n ' + cl(x.pct) + '">' + pcs(x.pct) + '</td><td class="n">' + inr(x.sl) + '</td>' +
+      '<td class="n">' + fm(x.w, 1) + '</td><td class="n">' + (x.rk || "\u2013") + '</td><td class="n">' + scoreChip(x.sc) + '</td><td>' + (s ? mini(s) : "") + '</td></tr>';
+    secs[x.sec || "Other"] = (secs[x.sec || "Other"] || 0) + x.w; if (x.sc != null) { ssc += x.sc * x.w; sw += x.w; }
+  });
+  const cw = P.value ? 100 * P.cash / P.value : 0; if (P.vac > 0 || cw > 0.5) secs["Cash"] = cw;
+  t += '<tr><td colspan="5"><b>Cash</b></td><td class="n">' + rs(P.cash) + '</td><td class="n">' + rs(P.cash) + '</td><td colspan="7" class="sub">' + cw.toFixed(1) + '% of the portfolio</td></tr>';
+  $("pf").innerHTML = t + "</table>";
+  const ent = Object.entries(secs).sort((a, b) => b[1] - a[1]);
+  $("secmix").innerHTML = ent.map(e => '<div class="secbar"><span class="nm">' + esc(e[0]) + '</span><span class="bar"><i style="width:' + Math.min(100, e[1]) + '%;' + (e[0] === "Cash" ? "background:#8A97A0" : "") + '"></i></span><span>' + e[1].toFixed(0) + '%</span></div>').join("");
+  $("snap").innerHTML = '<div class="secbar"><span class="nm">Avg score</span><b>' + fm(sw ? ssc / sw : null, 1) + '</b></div><div class="secbar"><span class="nm">Invested</span><b>' + rs(P.value - P.cash) + '</b></div><div class="secbar"><span class="nm">Peak value</span><b>' + rs(P.peak) + '</b></div><div class="secbar"><span class="nm">Win rate</span><b>' + (P.win_rate == null ? "\u2013" : (P.win_rate * 100).toFixed(0) + "% of " + P.trades) + '</b></div>';
+
+  $("clInfo").textContent = P.trades + " closed \u00B7 realised " + rsS(P.realised);
+  let c = '<table><tr><th>Stock</th><th>Entry</th><th>Exit</th><th class="n">Qty</th><th class="n">Entry \u20B9</th><th class="n">Exit \u20B9</th><th class="n">P&amp;L \u20B9</th><th class="n">P&amp;L %</th><th>Exit reason</th></tr>';
+  if (!P.closed.length) c += '<tr><td colspan="9" class="sub">No closed trades yet.</td></tr>';
+  P.closed.slice(0, 20).forEach(e => {
+    c += '<tr class="hl"><td><span class="sym">' + esc(e.s) + '</span><div class="sub">' + esc(e.n || "") + '</div></td><td>' + dfmt(e.ed) + '</td><td>' + dfmt(e.d) + '</td><td class="n">' + e.q + '</td><td class="n">' + inr(e.ep) + '</td><td class="n">' + inr(e.p) + '</td>' +
+      '<td class="n ' + cl(e.pnl) + '">' + rsS(e.pnl) + '</td><td class="n ' + cl(e.pct) + '">' + pcs(e.pct) + '</td><td>' + esc(e.why) + '</td></tr>';
+  });
+  $("closed").innerHTML = c + "</table>";
+}
+
+function filtered() {
+  const q = $("q").value.trim().toLowerCase(), fs = $("fsec").value, ft = $("ftr").value, fe = $("fel").value;
+  return D.stocks.filter(x => (!q || x.s.toLowerCase().includes(q) || x.n.toLowerCase().includes(q) || x.sec.toLowerCase().includes(q)) &&
+    (!fs || x.sec === fs) && (!ft || x.tr === ft) && (fe === "" || (fe === "el" ? x.el : !x.el)));
+}
+function val(x, k) {
+  if (k === "rk") return x.rk == null ? 99999 : x.rk;
+  if (k === "s") return x.s; if (k === "sec") return x.sec; if (k === "mc") return x.mc; if (k === "sc") return x.sc;
+  if (k === "p") return x.p; return x.m[k] == null ? -1e9 : x.m[k];
+}
+function renderUni() {
+  let L = filtered();
+  L.sort((a, b) => { const u = val(a, SORT), v = val(b, SORT); return (u < v ? -1 : u > v ? 1 : 0) * DIR; });
+  const per = 40, pages = Math.max(1, Math.ceil(L.length / per)); if (PG >= pages) PG = pages - 1;
+  $("uniInfo").textContent = L.length + " stocks";
+  $("pg").textContent = "Page " + (PG + 1) + " of " + pages;
+  const H = [["rk", "#"], ["s", "Stock"], ["sec", "Sector"], ["mc", "MCap ₹cr"], ["sc", "Score"], ["", "Q G C V O"], ["roce_avg", "ROCE"], ["de", "D/E"], ["cfo_pat", "CFO/PAT"], ["pe", "PE"], ["peg", "PEG"], ["", "Status"]];
+  let t = "<tr>" + H.map(h => '<th ' + (h[0] ? 'class="s" data-k="' + h[0] + '"' : "") + '>' + h[1] + (SORT === h[0] ? (DIR > 0 ? " ▲" : " ▼") : "") + '</th>').join("") + "</tr>";
+  L.slice(PG * per, PG * per + per).forEach(x => {
+    t += '<tr class="hl" data-o="' + esc(x.s) + '" style="cursor:pointer"><td class="n">' + (x.rk || "–") + '</td><td><span class="sym">' + esc(x.s) + '</span><div class="sub">' + esc(x.n) + '</div></td><td>' + esc(x.sec) + '<div class="sub">' + x.tr + '</div></td>' +
+      '<td class="n">' + cr(x.mc) + '</td><td class="n">' + scoreChip(x.sc) + '</td><td>' + mini(x) + '</td><td class="n">' + pc(x.m.roce_avg) + '</td><td class="n">' + fm(x.m.de, 2) + '</td><td class="n">' + fm(x.m.cfo_pat, 2) + '</td><td class="n">' + fm(x.m.pe, 1) + '</td><td class="n">' + fm(x.m.peg, 2) + '</td>' +
+      '<td>' + (x.el ? '<span class="pos">Eligible</span>' : '<span class="neg">Rejected</span>') + (x.sv && x.sv.length ? '<div>' + x.sv.map(t => '<span class="tg">' + esc(t) + '</span>').join("") + '</div>' : '') + '</td></tr>';
+    if (OPEN === x.s) {
+      const m = x.m;
+      t += '<tr class="det"><td></td><td colspan="11"><div class="g"><div>ROE avg <b>' + pc(m.roe_avg) + '</b></div><div>ROA <b>' + pc(m.roa_latest) + '</b></div><div>Interest cover <b>' + fm(m.int_cov, 1) + 'x</b></div><div>Sales CAGR <b>' + pc(m.rev_cagr) + '</b></div><div>Profit CAGR <b>' + pc(m.pat_cagr) + '</b></div><div>Profit YoY <b>' + pc(m.pat_yoy) + '</b></div><div>EPS CAGR <b>' + pc(m.eps_cagr) + '</b></div><div>Op. margin <b>' + pc(m.op_margin) + '</b></div><div>EV/Sales <b>' + fm(m.ev_sales, 1) + '</b></div><div>Cash runway <b>' + (m.runway == null ? "n/a" : (m.runway >= 99 ? "no burn" : fm(m.runway, 1) + " yrs")) + '</b></div><div>Piotroski <b>' + (m.piotroski == null ? "n/a" : fm(m.piotroski, 0)) + '</b></div><div>EPS YoY <b>' + pc(m.eps_yoy) + '</b></div><div>Sales YoY <b>' + pc(m.rev_yoy) + '</b></div><div>Cash flow <b>' + (m.cfo_never_neg == null ? "n/a" : (m.cfo_never_neg ? "never negative" : "had a negative year") + (m.cfo_rising ? ", rising" : ", not rising")) + '</b></div><div>FCF/PAT <b>' + fm(m.fcf_pat, 2) + '</b></div><div>P/B <b>' + fm(m.pb, 2) + '</b></div><div>EV/EBITDA <b>' + fm(m.ev_ebitda, 1) + '</b></div><div>Earnings yield - G-Sec <b>' + pc(m.ey_spread) + '</b></div><div>Promoter <b>' + fm(m.promoter, 1) + '%</b></div><div>Pledge <b>' + (m.pledge == null ? "n/a" : fm(m.pledge, 1) + "%") + '</b></div><div>Years of data <b>' + x.yrs + '</b></div><div>Data coverage <b>' + Math.round(x.cov * 100) + '%</b></div><div>CMP <b>' + inr(x.p) + '</b></div></div>' +
+        (x.fr.length ? '<div class="alert" style="margin-top:8px"><b>Why rejected:</b> ' + esc(x.fr.join("; ")) + '</div>' : '') + (x.notes.length ? '<div class="sub" style="margin-top:6px">' + esc(x.notes.join(" · ")) + '</div>' : '') + '</td></tr>';
+    }
+  });
+  $("uni").innerHTML = t;
+  $("uni").onclick = e => {
+    const th = e.target.closest("th.s"); if (th) { const k = th.dataset.k; if (SORT === k) DIR = -DIR; else { SORT = k; DIR = (k === "sc" || k === "mc" || k === "roce_avg" || k === "cfo_pat") ? -1 : 1; } renderUni(); return; }
+    const tr = e.target.closest("tr[data-o]"); if (tr) { OPEN = OPEN === tr.dataset.o ? null : tr.dataset.o; renderUni(); }
+  };
+}
+
+function renderHist() {
+  const b = new Array(20).fill(0); D.stocks.forEach(x => b[Math.min(19, Math.floor(x.sc / 5))]++);
+  const mx = Math.max(...b, 1); let s = "";
+  b.forEach((c, i) => { const h = 100 * c / mx; s += '<rect x="' + (i * 30 + 3) + '" y="' + (110 - h) + '" width="24" height="' + h + '" fill="' + scc(i * 5 + 2) + '" rx="2"/><text x="' + (i * 30 + 15) + '" y="119" font-size="8" text-anchor="middle" fill="#5B6B76">' + (i * 5) + '</text>'; });
+  $("hist").innerHTML = s;
+}
+
+if (!CF.sizes.includes(N)) N = CF.sizes[0]; if (!CF.freqs.includes(FQ)) FQ = CF.freqs[0];
+header(); renderPF(); renderUni(); renderHist();
+</script>
+</body>
+</html>

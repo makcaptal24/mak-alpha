@@ -1,0 +1,69 @@
+name: MAK Alpha daily update
+
+on:
+  schedule:
+    - cron: '0 14 * * 1-5'      # 14:00 UTC = 7:30 PM IST, Monday to Friday
+  workflow_dispatch:             # also lets you press "Run workflow" by hand
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mak-alpha
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install libraries
+        run: pip install -r requirements.txt
+
+      - name: Restore saved fundamentals
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: mak-cache-${{ github.run_id }}
+          restore-keys: mak-cache-
+
+      - name: Run MAK Alpha
+        timeout-minutes: 300
+        run: python mak_alpha_dashboard.py
+
+      - name: Save fundamentals for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: mak-cache-${{ github.run_id }}
+
+      - name: Publish dashboard and portfolio state
+        if: always()
+        run: |
+          mkdir -p docs
+          if [ -f output/MAK_Alpha_Dashboard.html ]; then cp output/MAK_Alpha_Dashboard.html docs/index.html; fi
+          git config user.name "MAK Alpha Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state docs
+          if ! git diff --cached --quiet; then
+            git commit -m "MAK Alpha update $(date -u +%F)"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Keep the Excel file for 30 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAK_Alpha_Excel
+          path: output/*.xlsx
+          retention-days: 30
+          if-no-files-found: ignore
