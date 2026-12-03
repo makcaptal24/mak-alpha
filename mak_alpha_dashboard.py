@@ -1476,7 +1476,7 @@ def write_report_pdf(path, portfolios, meta):
     from reportlab.lib import colors
     from reportlab.lib.units import mm
     from reportlab.lib.styles import ParagraphStyle
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, KeepTogether
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, KeepTogether, PageBreak
     from reportlab.graphics.shapes import Drawing, String
     from reportlab.graphics.charts.barcharts import VerticalBarChart
     NAVY, COPPER, GREEN, RED, LINE = colors.HexColor("#004964"), colors.HexColor("#C5702B"), colors.HexColor("#00713B"), colors.HexColor("#B3261E"), colors.HexColor("#E1E7EC")
@@ -1592,6 +1592,56 @@ def write_report_pdf(path, portfolios, meta):
     two = Table([[Paragraph("<b>Best 5 holdings since entry</b>", st_s), Paragraph("<b>Worst 5 holdings since entry</b>", st_s)], [mv(up), mv(dn)]], colWidths=[90 * mm, 90 * mm])
     two.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
     el += [Paragraph("Stocks held now", st_h), two]
+    # 6. full report for every rebalance type: holdings, latest trades and closed trades of each model
+    def dmy(d):
+        try: return dt.date.fromisoformat(d).strftime("%d %b %y")
+        except Exception: return str(d or "")
+    num = lambda x, sign=False: _inr_grp(x, sign).replace("Rs ", "")
+    st_m = ParagraphStyle("m", fontName="Helvetica-Bold", fontSize=9.5, textColor=NAVY, spaceBefore=9, spaceAfter=2)
+    def grid(rows, widths, right_from=1):
+        t = Table(rows, colWidths=widths, repeatRows=1)
+        t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), NAVY), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white), ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                               ("FONTSIZE", (0, 0), (-1, -1), 6.5), ("GRID", (0, 0), (-1, -1), 0.3, LINE), ("ALIGN", (right_from, 0), (-1, -1), "RIGHT"),
+                               ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F4F7F9")]), ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2)]))
+        return t
+    for sm in summ:
+        fname = FN.get(sm["freq"], sm["freq"])
+        el.append(PageBreak())
+        el.append(Paragraph(f"{fname} rebalance - full report", ParagraphStyle("f", fontName="Helvetica-Bold", fontSize=15, textColor=NAVY, spaceAfter=2)))
+        el.append(Paragraph(f"All {len(sm['models'])} models together: running P&amp;L <font color='{'#00713B' if sm['pnl'] > 0 else '#B3261E'}'><b>{_inr_grp(sm['pnl'], True)} ({_fpc(sm['pct'])})</b></font> "
+                            f"&middot; realised {_inr_grp(sm['realised'], True)} &middot; unrealised {_inr_grp(sm['unrealised'], True)} &middot; {sm['trades']} closed trades", st_s))
+        for m in sm["models"]:
+            hc = "#00713B" if m["ret_abs"] > 0 else "#B3261E"
+            blk = [Paragraph(f"Top {m['N']} &middot; {fname}: value {_inr_grp(m['value'])} &middot; P&amp;L <font color='{hc}'><b>{_inr_grp(m['ret_abs'], True)} ({_fpc(m['ret_pct'])})</b></font> "
+                             f"&middot; realised {_inr_grp(m['realised'], True)} &middot; unrealised {_inr_grp(m['unrealised'], True)}", st_m),
+                   Paragraph(f"{len(m['holdings'])} of {m['N']} slots filled &middot; cash {_inr_grp(m['cash'])} &middot; started {dmy(m['start'])} &middot; last rebalance {dmy(m['last'])} &middot; next entry day {dmy(m['next'])} "
+                             f"&middot; stop-loss {int(STOP_LOSS_PCT * 100)}%", st_s), Spacer(1, 2)]
+            rows = [["Stock", "Qty", "Entry", "Entry Rs", "CMP Rs", "Invested", "Value", "P&L Rs", "P&L %", "Stop-loss", "Wt %"]]
+            sty2 = []
+            for i, x in enumerate(m["holdings"], 1):
+                rows.append([f"{x['s']}", str(x["q"]), dmy(x["ed"]), f"{x['ep']:,.1f}", f"{x['px']:,.1f}", num(x["cost"]), num(x["val"]), num(x["pnl"], True), _fpc(x["pct"]), f"{x['sl']:,.1f}", f"{x['w']:.1f}"])
+                sty2.append(("TEXTCOLOR", (7, i), (8, i), cc(x["pnl"])))
+            if not m["holdings"]: rows.append(["No holdings yet"] + [""] * 10)
+            t = grid(rows, [27 * mm, 12 * mm, 16 * mm, 15 * mm, 15 * mm, 19 * mm, 19 * mm, 18 * mm, 13 * mm, 16 * mm, 10 * mm]); t.setStyle(TableStyle(sty2))
+            blk.append(t)
+            el.append(KeepTogether(blk[:3]) if len(m["holdings"]) > 12 else KeepTogether(blk))
+            if len(m["holdings"]) > 12: el.append(t)
+            if m["closed"]:
+                rows = [["Closed trade", "Entry", "Exit", "Qty", "Entry Rs", "Exit Rs", "P&L Rs", "P&L %", "Exit reason"]]
+                sty3 = []
+                for i, c in enumerate(m["closed"][:25], 1):
+                    rows.append([c["s"], dmy(c.get("ed")), dmy(c["d"]), str(c["q"]), f"{c['ep']:,.1f}", f"{c['p']:,.1f}", num(c["pnl"], True), _fpc(c["pct"]), (c.get("why") or "")[:48]])
+                    sty3.append(("TEXTCOLOR", (6, i), (7, i), cc(c["pnl"])))
+                t = grid(rows, [24 * mm, 15 * mm, 15 * mm, 11 * mm, 15 * mm, 15 * mm, 18 * mm, 13 * mm, 54 * mm]); t.setStyle(TableStyle(sty3 + [("ALIGN", (8, 0), (8, -1), "LEFT")]))
+                el += [Spacer(1, 3), t]
+            ev = m["events"][:10]
+            if ev:
+                rows = [["Latest trades", "Date", "Action", "Price Rs", "Qty", "Reason"]]
+                for e in ev:
+                    rows.append([e["s"], dmy(e["d"]), e["a"], f"{e['p']:,.1f}", str(e["q"]), (e.get("why") or "")[:70]])
+                t = grid(rows, [27 * mm, 17 * mm, 14 * mm, 18 * mm, 13 * mm, 91 * mm]); t.setStyle(TableStyle([("ALIGN", (5, 0), (5, -1), "LEFT")]))
+                el += [Spacer(1, 3), t]
+
     el += [Spacer(1, 10), Paragraph("Model portfolios are hypothetical, built from end-of-day prices after 0.1% cost per side, and are for information only. Past performance does not guarantee future results. "
            "MAK Capital is not a SEBI registered investment advisor. Please consult your own advisor before acting on anything here. AMFI Registered Mutual Fund Distributor (ARN 122685).", st_s)]
     doc.build(el, onFirstPage=wm, onLaterPages=wm)
