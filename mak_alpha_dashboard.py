@@ -1318,6 +1318,299 @@ def make_meta(a_demo, universe_total, symbols, prices, cache, rows, surv, data_d
                                  b2=sum(1 for r in rows if "2% band" in r["sv"]), b5=sum(1 for r in rows if "5% band" in r["sv"])))
 
 
+# =====================================================================================
+#  REPORTS: running P&L by rebalance type, a separate report page and a PDF report card
+# =====================================================================================
+def _inr_grp(x, sign=False, decimals=0):
+    """Indian digit grouping (lakh / crore). Plain 'Rs' prefix so it prints in every font."""
+    neg = x < 0
+    s = f"{abs(x):.{decimals}f}"
+    ip, _, fp = s.partition(".")
+    if len(ip) > 3:
+        head, tail = ip[:-3], ip[-3:]
+        parts = []
+        while len(head) > 2:
+            parts.insert(0, head[-2:]); head = head[:-2]
+        if head: parts.insert(0, head)
+        ip = ",".join(parts + [tail])
+    out = ip + ("." + fp if fp else "")
+    if neg: return "-Rs " + out
+    return ("+Rs " if (sign and x > 0) else "Rs ") + out
+
+
+def _fpc(x, sign=True):
+    return f"{x * 100:+.2f}%" if sign else f"{x * 100:.2f}%"
+
+
+def running_pnl_summary(portfolios):
+    """Combine the models of each rebalance type: total running P&L (profit or loss), realised, unrealised, history."""
+    out = []
+    for f in FREQUENCIES:
+        models = [portfolios[f"N{n}_{f}"] for n in PORTFOLIO_SIZES if f"N{n}_{f}" in portfolios]
+        if not models: continue
+        cap = sum(m["capital"] for m in models)
+        val = sum(m["value"] for m in models)
+        re_ = sum(m["realised"] for m in models)
+        un = sum(m["unrealised"] for m in models)
+        closed = [c for m in models for c in m["closed"]]
+        wins = sum(1 for c in closed if (c.get("pnl") or 0) > 0)
+        dates = sorted({r[0] for m in models for r in m["nav"]})
+        hist = []
+        for d in dates:
+            tot = 0.0
+            for m in models:
+                v = None
+                for r in m["nav"]:
+                    if r[0] <= d: v = r[1]
+                    else: break
+                tot += v if v is not None else m["capital"]
+            hist.append((d, tot - cap, (tot - cap) / cap))
+        peak, mdd = cap, 0.0
+        for d, p, _ in hist:
+            v = cap + p
+            peak = max(peak, v); mdd = min(mdd, v - peak)
+        out.append(dict(freq=f, models=models, capital=cap, value=val, pnl=val - cap, pct=(val - cap) / cap if cap else 0,
+                        realised=re_, unrealised=un, trades=len(closed), wins=wins, hist=hist,
+                        maxdd=mdd, maxdd_pct=(mdd / cap if cap else 0),
+                        holdings=sum(len(m["holdings"]) for m in models)))
+    return out
+
+
+def _movers(portfolios, k=5):
+    seen = {}
+    for m in portfolios.values():
+        for h in m["holdings"]:
+            seen.setdefault(h["s"], h)
+    allh = sorted(seen.values(), key=lambda h: h["pct"], reverse=True)
+    return allh[:k], allh[-k:][::-1]
+
+
+def write_report_html(path, portfolios, meta):
+    logo = base64.b64encode(open(os.path.join(BASE, "mak_logo.png"), "rb").read()).decode()
+    summ = running_pnl_summary(portfolios)
+    FN = dict(weekly="Weekly", monthly="Monthly", quarterly="Quarterly", fortnightly="Fortnightly")
+    col = lambda v: "pos" if v > 0 else ("neg" if v < 0 else "")
+    gcap = sum(s["capital"] for s in summ); gval = sum(s["value"] for s in summ)
+    gp = gval - gcap
+    h = []
+    h.append(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAK Alpha Performance Report | MAK Capital</title><style>
+:root{{--navy:#004964;--green:#00713B;--copper:#C5702B;--ink:#12232E;--muted:#5B6B76;--line:#E1E7EC;--red:#B3261E}}
+*{{box-sizing:border-box}}body{{margin:0;background:#F4F7F9;color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}}
+.wm{{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}}.wm img{{width:min(70vw,600px);opacity:.06}}
+header{{background:#fff;border-bottom:3px solid var(--copper)}}.hd{{max-width:1100px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}}
+.hd img{{height:52px}}.hd h1{{margin:0;font-size:20px;color:var(--navy)}}.tag{{color:var(--copper);font-weight:600;font-size:13px}}
+.wrap{{position:relative;max-width:1100px;margin:0 auto;padding:0 14px 40px}}h2{{font-size:16px;color:var(--navy);margin:24px 0 8px}}
+.card{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}}
+.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}}
+.big{{font-size:24px;font-weight:700}}.sub{{color:var(--muted);font-size:12px}}.pos{{color:var(--green)}}.neg{{color:var(--red)}}
+table{{border-collapse:collapse;width:100%;font-size:13px}}th{{background:var(--navy);color:#fff;text-align:left;padding:7px 9px;white-space:nowrap}}
+td{{padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}}.n{{text-align:right}}th.n{{text-align:right}}
+.btn{{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;font-size:13px;margin-right:8px}}
+.btn.o{{background:#fff;color:var(--navy);border:1px solid var(--navy)}}.note{{font-size:12px;color:var(--muted);margin-top:18px}}
+@media print{{.noprint{{display:none}}body{{background:#fff}}}}
+</style></head><body><div class="wm"><img src="data:image/png;base64,{logo}"></div>
+<header><div class="hd"><img src="data:image/png;base64,{logo}"><div style="flex:1"><h1>MAK Alpha &middot; Performance Report</h1>
+<div class="tag">Growing Wealth Together</div></div><div class="sub">Data as of {meta['data_date']} &middot; generated {meta['generated']}</div></div></header>
+<div class="wrap"><p class="noprint" style="margin-top:14px"><a class="btn" href="MAK_Alpha_Report_Card.pdf" download>Download report card (PDF)</a><a class="btn o" href="./">Back to dashboard</a></p>
+<h2>Total running P&amp;L (profit or loss) by rebalance type</h2><div class="cards">""")
+    for s in summ:
+        h.append(f"""<div class="card"><div class="sub">{FN.get(s['freq'], s['freq'])} rebalance &middot; {len(s['models'])} models &middot; capital {_inr_grp(s['capital'])}</div>
+<div class="big {col(s['pnl'])}">{_inr_grp(s['pnl'], True)}</div><div class="{col(s['pnl'])}"><b>{_fpc(s['pct'])}</b> <span class="sub">on capital</span></div>
+<div class="sub" style="margin-top:6px">Realised <b class="{col(s['realised'])}">{_inr_grp(s['realised'], True)}</b> &middot; Unrealised <b class="{col(s['unrealised'])}">{_inr_grp(s['unrealised'], True)}</b></div>
+<div class="sub">Max drawdown {_inr_grp(s['maxdd'])} ({_fpc(s['maxdd_pct'])})</div></div>""")
+    h.append(f"""<div class="card" style="border-color:var(--copper)"><div class="sub">All {sum(len(s['models']) for s in summ)} models together &middot; capital {_inr_grp(gcap)}</div>
+<div class="big {col(gp)}">{_inr_grp(gp, True)}</div><div class="{col(gp)}"><b>{_fpc(gp / gcap if gcap else 0)}</b> <span class="sub">on capital</span></div></div></div>""")
+    # grid freq x size
+    h.append("<h2>Running P&amp;L by model</h2><div class=\"card\"><table><tr><th>Rebalance</th>")
+    for n in PORTFOLIO_SIZES: h.append(f"<th class=\"n\">Top {n}</th>")
+    h.append("<th class=\"n\">Total</th></tr>")
+    for s in summ:
+        h.append(f"<tr><td><b>{FN.get(s['freq'], s['freq'])}</b></td>")
+        for n in PORTFOLIO_SIZES:
+            m = portfolios.get(f"N{n}_{s['freq']}")
+            h.append(f"<td class=\"n {col(m['ret_abs'])}\">{_inr_grp(m['ret_abs'], True)}<div class=\"sub {col(m['ret_abs'])}\">{_fpc(m['ret_pct'])}</div></td>" if m else "<td></td>")
+        h.append(f"<td class=\"n {col(s['pnl'])}\"><b>{_inr_grp(s['pnl'], True)}</b><div class=\"sub {col(s['pnl'])}\">{_fpc(s['pct'])}</div></td></tr>")
+    h.append("</table></div>")
+    # model detail
+    h.append(f"<h2>Model scorecard</h2><div class=\"card\"><table><tr><th>Model</th><th class=\"n\">Value</th><th class=\"n\">P&amp;L</th><th class=\"n\">P&amp;L %</th><th class=\"n\">Realised</th><th class=\"n\">Unrealised</th><th class=\"n\">Max DD %</th><th class=\"n\">{BENCHMARK_NAME} %</th><th class=\"n\">vs {BENCHMARK_NAME}</th><th class=\"n\">Closed trades</th><th class=\"n\">Win rate</th></tr>")
+    for s in summ:
+        for m in s["models"]:
+            bp = m.get("bench_pct") or 0
+            wr = "-" if m.get("win_rate") is None else f"{m['win_rate'] * 100:.0f}%"
+            h.append(f"<tr><td><b>Top {m['N']}</b> &middot; {FN.get(m['freq'], m['freq'])}</td><td class=\"n\">{_inr_grp(m['value'])}</td><td class=\"n {col(m['ret_abs'])}\">{_inr_grp(m['ret_abs'], True)}</td><td class=\"n {col(m['ret_abs'])}\">{_fpc(m['ret_pct'])}</td>"
+                     f"<td class=\"n {col(m['realised'])}\">{_inr_grp(m['realised'], True)}</td><td class=\"n {col(m['unrealised'])}\">{_inr_grp(m['unrealised'], True)}</td><td class=\"n\">{_fpc(-abs(m['maxdd_pct']))}</td>"
+                     f"<td class=\"n\">{_fpc(bp)}</td><td class=\"n {col(m['ret_pct'] - bp)}\">{_fpc(m['ret_pct'] - bp)}</td><td class=\"n\">{m['trades']}</td><td class=\"n\">{wr}</td></tr>")
+    h.append("</table></div>")
+    # history
+    h.append("<h2>Running P&amp;L by date (all models of each rebalance type combined)</h2><div class=\"card\"><table><tr><th>Date</th>")
+    for s in summ: h.append(f"<th class=\"n\">{FN.get(s['freq'], s['freq'])} &#8377;</th><th class=\"n\">%</th>")
+    h.append("</tr>")
+    alld = sorted({d for s in summ for d, _, _ in s["hist"]}, reverse=True)[:60]
+    hm = [{d: (p, q) for d, p, q in s["hist"]} for s in summ]
+    for d in alld:
+        h.append(f"<tr><td>{dt.date.fromisoformat(d).strftime('%d %b %Y')}</td>")
+        for mp in hm:
+            if d in mp:
+                p, q = mp[d]; h.append(f"<td class=\"n {col(p)}\">{_inr_grp(p, True)}</td><td class=\"n {col(p)}\">{_fpc(q)}</td>")
+            else: h.append("<td></td><td></td>")
+        h.append("</tr>")
+    h.append("</table></div>")
+    # movers
+    up, dn = _movers(portfolios)
+    h.append("<h2>Stocks held now: best and worst since entry</h2><div class=\"cards\">")
+    for title, lst in (("Best", up), ("Worst", dn)):
+        h.append(f"<div class=\"card\"><b>{title} 5</b><table>")
+        for x in lst:
+            h.append(f"<tr><td><b>{x['s']}</b><div class=\"sub\">{x['n']}</div></td><td class=\"n {col(x['pct'])}\">{_fpc(x['pct'])}</td></tr>")
+        h.append("</table></div>")
+    h.append("</div>")
+    h.append("""<p class="note">Model portfolios are hypothetical, built from end-of-day prices after 0.1% cost per side, and are for information only. Past performance does not guarantee future results.
+MAK Capital is not a SEBI registered investment advisor. Please consult your own advisor before acting on anything here. AMFI Registered Mutual Fund Distributor (ARN 122685).</p></div></body></html>""")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("".join(h))
+
+
+def write_report_pdf(path, portfolios, meta):
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib import colors
+    from reportlab.lib.units import mm
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, KeepTogether
+    from reportlab.graphics.shapes import Drawing, String
+    from reportlab.graphics.charts.barcharts import VerticalBarChart
+    NAVY, COPPER, GREEN, RED, LINE = colors.HexColor("#004964"), colors.HexColor("#C5702B"), colors.HexColor("#00713B"), colors.HexColor("#B3261E"), colors.HexColor("#E1E7EC")
+    FN = dict(weekly="Weekly", monthly="Monthly", quarterly="Quarterly", fortnightly="Fortnightly")
+    summ = running_pnl_summary(portfolios)
+    logo = os.path.join(BASE, "mak_logo.png")
+    st_h = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=13, textColor=NAVY, spaceBefore=10, spaceAfter=5)
+    st_s = ParagraphStyle("s", fontName="Helvetica", fontSize=8, textColor=colors.HexColor("#5B6B76"), leading=10)
+    st_t = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=18, textColor=NAVY, leading=22)
+    st_g = ParagraphStyle("g", fontName="Helvetica-Bold", fontSize=10, textColor=COPPER)
+
+    def wm(canvas, doc):
+        canvas.saveState()
+        try:
+            canvas.setFillAlpha(0.06)
+            canvas.drawImage(logo, 35 * mm, 90 * mm, width=140 * mm, height=140 * mm, mask="auto", preserveAspectRatio=True)
+        except Exception:
+            pass
+        canvas.setFillAlpha(1)
+        canvas.setFont("Helvetica", 7); canvas.setFillColor(colors.HexColor("#5B6B76"))
+        canvas.drawString(15 * mm, 9 * mm, "MAK Capital | Growing Wealth Together | MAK Alpha report card | Hypothetical model portfolios, not investment advice")
+        canvas.drawRightString(195 * mm, 9 * mm, f"Page {doc.page}")
+        canvas.restoreState()
+
+    def cc(v): return GREEN if v > 0 else (RED if v < 0 else colors.black)
+    doc = SimpleDocTemplate(path, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=14 * mm, bottomMargin=16 * mm,
+                            title="MAK Alpha Report Card", author="MAK Capital")
+    el = []
+    head = Table([[Image(logo, 22 * mm, 22 * mm), [Paragraph("MAK Alpha &middot; Report Card", st_t), Paragraph("Growing Wealth Together", st_g),
+                  Paragraph(f"Data as of {meta['data_date']} &middot; generated {meta['generated']} &middot; each model started with {_inr_grp(INITIAL_CAPITAL)}", st_s)]]],
+                 colWidths=[26 * mm, 154 * mm])
+    head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LINEBELOW", (0, 0), (-1, 0), 1.5, COPPER)]))
+    el += [head, Spacer(1, 6)]
+
+    # 1. totals by frequency
+    el.append(Paragraph("Total running P&amp;L (profit or loss) by rebalance type", st_h))
+    rows = [["Rebalance", "Capital", "Value now", "Running P&L", "P&L %", "Realised", "Unrealised", "Max drawdown"]]
+    sty = [("BACKGROUND", (0, 0), (-1, 0), NAVY), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white), ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+           ("FONTSIZE", (0, 0), (-1, -1), 8), ("GRID", (0, 0), (-1, -1), 0.4, LINE), ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+           ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F4F7F9")])]
+    gcap = gval = gre = gun = 0
+    for i, s in enumerate(summ, 1):
+        rows.append([FN.get(s["freq"], s["freq"]), _inr_grp(s["capital"]), _inr_grp(s["value"]), _inr_grp(s["pnl"], True), _fpc(s["pct"]),
+                     _inr_grp(s["realised"], True), _inr_grp(s["unrealised"], True), f"{_inr_grp(s['maxdd'])} ({_fpc(s['maxdd_pct'])})"])
+        sty += [("TEXTCOLOR", (3, i), (4, i), cc(s["pnl"])), ("FONTNAME", (3, i), (3, i), "Helvetica-Bold"),
+                ("TEXTCOLOR", (5, i), (5, i), cc(s["realised"])), ("TEXTCOLOR", (6, i), (6, i), cc(s["unrealised"]))]
+        gcap += s["capital"]; gval += s["value"]; gre += s["realised"]; gun += s["unrealised"]
+    gp = gval - gcap; n = len(summ) + 1
+    rows.append(["All models", _inr_grp(gcap), _inr_grp(gval), _inr_grp(gp, True), _fpc(gp / gcap if gcap else 0), _inr_grp(gre, True), _inr_grp(gun, True), ""])
+    sty += [("FONTNAME", (0, n), (-1, n), "Helvetica-Bold"), ("TEXTCOLOR", (3, n), (4, n), cc(gp)), ("LINEABOVE", (0, n), (-1, n), 1, COPPER)]
+    t = Table(rows, colWidths=[20 * mm, 23 * mm, 23 * mm, 24 * mm, 13 * mm, 21 * mm, 21 * mm, 35 * mm]); t.setStyle(TableStyle(sty)); el.append(t)
+
+    # 2. grid by size
+    el.append(Paragraph("Running P&amp;L by model", st_h))
+    rows = [["Rebalance"] + [f"Top {k}" for k in PORTFOLIO_SIZES]]
+    sty = [("BACKGROUND", (0, 0), (-1, 0), NAVY), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white), ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+           ("FONTSIZE", (0, 0), (-1, -1), 8), ("GRID", (0, 0), (-1, -1), 0.4, LINE), ("ALIGN", (1, 0), (-1, -1), "RIGHT")]
+    for i, s in enumerate(summ, 1):
+        r = [FN.get(s["freq"], s["freq"])]
+        for j, k in enumerate(PORTFOLIO_SIZES, 1):
+            m = portfolios.get(f"N{k}_{s['freq']}")
+            r.append(f"{_inr_grp(m['ret_abs'], True)}  ({_fpc(m['ret_pct'])})" if m else "")
+            if m: sty.append(("TEXTCOLOR", (j, i), (j, i), cc(m["ret_abs"])))
+        rows.append(r)
+    t = Table(rows, colWidths=[22 * mm] + [31.6 * mm] * len(PORTFOLIO_SIZES)); t.setStyle(TableStyle(sty)); el.append(t)
+
+    # 3. running P&L history chart (needs at least 2 days of history)
+    if any(len(x["hist"]) >= 2 for x in summ):
+        from reportlab.graphics.charts.linecharts import HorizontalLineChart
+        d = Drawing(180 * mm, 62 * mm)
+        lc = HorizontalLineChart(); lc.x, lc.y, lc.width, lc.height = 40, 22, 440, 100
+        dates = sorted({dd for x in summ for dd, _, _ in x["hist"]})[-60:]
+        lc.data = []
+        for x in summ:
+            mp = {dd: pp for dd, pp, _ in x["hist"]}; last = 0.0; ser = []
+            for dd in dates:
+                last = mp.get(dd, last); ser.append(last)
+            lc.data.append(ser)
+        lc.categoryAxis.categoryNames = [dt.date.fromisoformat(dd).strftime("%d %b") for dd in dates]
+        lc.categoryAxis.labels.fontSize = 6; lc.categoryAxis.labels.angle = 45; lc.categoryAxis.labels.boxAnchor = "ne"
+        lc.categoryAxis.tickShift = 0; lc.valueAxis.labels.fontSize = 7
+        lc.valueAxis.labelTextFormat = lambda v: _inr_grp(v)
+        cols = [NAVY, COPPER, colors.HexColor("#3E8E9E")]
+        for i in range(len(summ)):
+            lc.lines[i].strokeColor = cols[i % 3]; lc.lines[i].strokeWidth = 1.4
+        d.add(lc)
+        for i, x in enumerate(summ):
+            d.add(String(60 + i * 90, 6, FN.get(x["freq"], x["freq"]), fontSize=8, fillColor=cols[i % 3]))
+        el.append(KeepTogether([Paragraph("Running P&amp;L over time (all models of each rebalance type combined)", st_h), d]))
+
+    # 4. scorecard
+    rows = [["Model", "Value", "P&L", "P&L %", "Realised", "Unrealised", f"Max DD", f"vs {BENCHMARK_NAME}", "Trades", "Win"]]
+    sty = [("BACKGROUND", (0, 0), (-1, 0), NAVY), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white), ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+           ("FONTSIZE", (0, 0), (-1, -1), 7), ("GRID", (0, 0), (-1, -1), 0.4, LINE), ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+           ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F4F7F9")])]
+    i = 0
+    for s in summ:
+        for m in s["models"]:
+            i += 1; bp = m.get("bench_pct") or 0; ex = m["ret_pct"] - bp
+            wr = "-" if m.get("win_rate") is None else f"{m['win_rate'] * 100:.0f}%"
+            rows.append([f"Top {m['N']} {FN.get(m['freq'], m['freq'])}", _inr_grp(m["value"]), _inr_grp(m["ret_abs"], True), _fpc(m["ret_pct"]),
+                         _inr_grp(m["realised"], True), _inr_grp(m["unrealised"], True), _fpc(-abs(m["maxdd_pct"])), _fpc(ex), str(m["trades"]), wr])
+            sty += [("TEXTCOLOR", (2, i), (3, i), cc(m["ret_abs"])), ("TEXTCOLOR", (7, i), (7, i), cc(ex))]
+    t = Table(rows, colWidths=[30 * mm, 23 * mm, 21 * mm, 14 * mm, 20 * mm, 21 * mm, 13 * mm, 16 * mm, 11 * mm, 11 * mm], repeatRows=1); t.setStyle(TableStyle(sty))
+    el += [Paragraph("Model scorecard", st_h), t]
+
+    # 5. movers
+    up, dn = _movers(portfolios)
+    def mv(lst):
+        r = [[f"{x['s']}", _fpc(x["pct"])] for x in lst]
+        tt = Table(r, colWidths=[45 * mm, 20 * mm]); tt.setStyle(TableStyle([("FONTSIZE", (0, 0), (-1, -1), 8), ("ALIGN", (1, 0), (1, -1), "RIGHT"), ("LINEBELOW", (0, 0), (-1, -1), 0.3, LINE)] + [("TEXTCOLOR", (1, j), (1, j), cc(x["pct"])) for j, x in enumerate(lst)]))
+        return tt
+    two = Table([[Paragraph("<b>Best 5 holdings since entry</b>", st_s), Paragraph("<b>Worst 5 holdings since entry</b>", st_s)], [mv(up), mv(dn)]], colWidths=[90 * mm, 90 * mm])
+    two.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    el += [Paragraph("Stocks held now", st_h), two]
+    el += [Spacer(1, 10), Paragraph("Model portfolios are hypothetical, built from end-of-day prices after 0.1% cost per side, and are for information only. Past performance does not guarantee future results. "
+           "MAK Capital is not a SEBI registered investment advisor. Please consult your own advisor before acting on anything here. AMFI Registered Mutual Fund Distributor (ARN 122685).", st_s)]
+    doc.build(el, onFirstPage=wm, onLaterPages=wm)
+
+
+def write_reports(portfolios, meta, suffix):
+    try:
+        write_report_html(os.path.join(OUT_DIR, f"report{suffix}.html"), portfolios, meta)
+        log("       ", os.path.join(OUT_DIR, f"report{suffix}.html"))
+    except Exception as e:
+        log("report page skipped:", repr(e))
+    try:
+        write_report_pdf(os.path.join(OUT_DIR, f"MAK_Alpha_Report_Card{suffix}.pdf"), portfolios, meta)
+        log("       ", os.path.join(OUT_DIR, f"MAK_Alpha_Report_Card{suffix}.pdf"))
+    except Exception as e:
+        log("PDF report card skipped:", repr(e))
+
+
+
 def write_all(rows, portfolios, meta, data_date, suffix):
     html_path = os.path.join(OUT_DIR, f"MAK_Alpha_Dashboard{suffix}.html")
     write_html(html_path, rows, portfolios, meta)
@@ -1327,6 +1620,7 @@ def write_all(rows, portfolios, meta, data_date, suffix):
     os.makedirs(hist, exist_ok=True)
     pd.DataFrame([dict(symbol=r["s"], rank=r["rk"], score=r["sc"], eligible=r["el"], price=r["p"]) for r in rows]).to_csv(
         os.path.join(hist, f"scores{suffix}_{data_date}.csv"), index=False)
+    write_reports(portfolios, meta, suffix)
     log("DONE ->", html_path)
     log("       ", xl_path)
 

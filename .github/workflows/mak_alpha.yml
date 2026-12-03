@@ -50,6 +50,8 @@ jobs:
         run: |
           mkdir -p docs
           if [ -f output/MAK_Alpha_Dashboard.html ]; then cp output/MAK_Alpha_Dashboard.html docs/index.html; fi
+          if [ -f output/report.html ]; then cp output/report.html docs/report.html; fi
+          if [ -f output/MAK_Alpha_Report_Card.pdf ]; then cp output/MAK_Alpha_Report_Card.pdf docs/MAK_Alpha_Report_Card.pdf; fi
           git config user.name "MAK Alpha Bot"
           git config user.email "actions@users.noreply.github.com"
           git add state docs
@@ -64,6 +66,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MAK_Alpha_Excel
-          path: output/*.xlsx
+          path: |
+            output/*.xlsx
+            output/*.pdf
           retention-days: 30
           if-no-files-found: ignore
