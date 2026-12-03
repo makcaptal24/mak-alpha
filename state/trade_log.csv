@@ -224,3 +224,6 @@ date,portfolio,action,symbol,price,qty,pnl_rs,reason
 2026-12-02,N25_quarterly,BUY,HEROMOTOCO,5352.0,18,,"Rebalance day: rank #39, score 66.7"
 2026-12-02,N25_quarterly,BUY,TIPSMUSIC,781.7,127,,"Rebalance day: rank #41, score 66.0"
 2026-12-02,N25_quarterly,BUY,IGIL,493.75,202,,"Rebalance day: rank #42, score 65.7"
+2026-12-03,N10_weekly,EXIT,HINDZINC,546.55,458,393.35,Exit criteria: rank slipped to #21 (beyond #20)
+2026-12-03,N10_monthly,EXIT,HINDZINC,546.55,458,393.35,Exit criteria: rank slipped to #21 (beyond #20)
+2026-12-03,N10_quarterly,EXIT,HINDZINC,546.55,458,393.35,Exit criteria: rank slipped to #21 (beyond #20)
