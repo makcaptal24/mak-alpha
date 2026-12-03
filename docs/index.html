@@ -27,6 +27,12 @@ h2{font-size:16px;color:var(--navy);margin:22px 0 8px;display:flex;align-items:c
 h2 small{font-weight:500;color:var(--muted);font-size:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.kpi.t5{grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 12px}
+.t5c{min-width:0}.t5h{font-size:12px;font-weight:700;color:var(--navy)}.t5r{display:flex;align-items:center;gap:5px;font-size:12px;margin-top:2px}
+.t5n{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--navy);color:#fff;font-size:10px;line-height:16px;text-align:center;flex:none}
+.t5s{margin-left:auto;color:var(--muted);font-size:11px}
+@media(min-width:1150px){.kpis{grid-template-columns:repeat(5,minmax(100px,1fr)) minmax(480px,3.3fr)}.kpi.t5{grid-column:auto}}
+@media(max-width:560px){.kpi.t5{grid-column:1/-1;grid-template-columns:1fr}}
 .kpi .v{font-size:22px;font-weight:700;color:var(--navy)}.kpi .l{font-size:12px;color:var(--muted)}
 .ctl{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--navy);border-radius:8px;overflow:hidden}
@@ -200,6 +206,16 @@ const CF = D.config;
 const FN = {weekly: "Weekly", fortnightly: "Fortnightly", monthly: "Monthly", quarterly: "Quarterly"};
 const PK = () => D.portfolios["N" + N + "_" + FQ];
 
+function top5Card() {
+  const list = arr => arr.length ? arr.map((x, i) => '<div class="t5r"><span class="t5n">' + (i + 1) + '</span><b>' + esc(x.s) + '</b><span class="t5s">' + (x.sc != null ? x.sc.toFixed(1) : "") + '</span></div>').join("") : '<div class="sub">none yet</div>';
+  const ranked = D.stocks.filter(x => x.rk && x.rk <= 5).sort((a, b) => a.rk - b.rk);
+  const hold = f => { const P = D.portfolios["N5_" + f]; return P ? { h: P.holdings.slice().sort((a, b) => (a.rk || 99) - (b.rk || 99)), nx: P.next } : { h: [], nx: null }; };
+  const w = hold("weekly"), mo = hold("monthly");
+  const col = (t, sub, arr) => '<div class="t5c"><div class="t5h">' + t + '</div><div class="sub">' + sub + '</div>' + list(arr) + '</div>';
+  return '<div class="card kpi t5">' + col("Top 5 ranked today", "highest MAK score", ranked) +
+    col("Weekly Top 5 holds", w.nx ? "next entry " + dfmt(w.nx) : "", w.h) + col("Monthly Top 5 holds", mo.nx ? "next entry " + dfmt(mo.nx) : "", mo.h) + '</div>';
+}
+
 function header() {
   const m = D.meta;
   $("dd").textContent = "EOD data as on " + dfmt(m.data_date);
@@ -217,8 +233,8 @@ function header() {
   const best = D.stocks.find(x => x.rk === 1);
   $("kpis").innerHTML = [
     [m.universe_total, "NSE equity symbols"], [m.mcap_ok, "Above \u20B9" + CF.min_mcap + " cr"],
-    [m.scored, "Scored"], [m.eligible, "Pass all kill-filters"], [m.surv_removed == null ? 0 : m.surv_removed, "Removed: ASM / GSM / 2-5% band"], [best ? best.s : "\u2013", "Top-ranked today"]
-  ].map(k => '<div class="card kpi"><div class="v">' + k[0] + '</div><div class="l">' + k[1] + '</div></div>').join("");
+    [m.scored, "Scored"], [m.eligible, "Pass all kill-filters"], [m.surv_removed == null ? 0 : m.surv_removed, "Removed: ASM / GSM / 2-5% band"]
+  ].map(k => '<div class="card kpi"><div class="v">' + k[0] + '</div><div class="l">' + k[1] + '</div></div>').join("") + top5Card();
   $("cMc").textContent = CF.min_mcap; $("cCap").textContent = Math.round(CF.cap * 100) + "%";
   $("cSL").textContent = Math.round(CF.sl * 100) + "%"; $("cMin").textContent = CF.exit_min; $("cRk").textContent = CF.exit_rank;
   $("cCost").textContent = (CF.cost * 100).toFixed(2) + "%"; $("cCool").textContent = CF.cooldown; $("bnm").textContent = CF.bench;
