@@ -108,7 +108,7 @@ tr.sel td{background:#E6F1F5;font-weight:600}
   <div class="card tw"><table class="perf" id="perf"></table></div>
   <div class="note" id="perfNote"></div>
 
-  <h2>Equity Curve <small id="curveInfo"></small></h2>
+  <h2 id="curveH">Equity Curve <small id="curveInfo"></small></h2>
   <div class="card"><div class="lg"><span><i style="background:var(--navy)"></i>Model portfolio</span><span><i style="background:var(--copper)"></i><span id="bnm"></span> (rebased)</span><span><i style="background:var(--red)"></i>Drawdown</span></div><div id="curve"></div></div>
 
   <h2>Rebalance Desk <small id="deskInfo"></small></h2>
@@ -221,7 +221,7 @@ function header() {
   $("desk").onclick = openP; $("closed").onclick = openP; $("pf").onclick = e => { const tr = e.target.closest("tr[data-p]"); if (!tr) return; const k = "h:" + tr.dataset.p; OPENP = OPENP === k ? null : k; renderPF(); };
   $("segN").onclick = e => { if (e.target.dataset.n) { N = +e.target.dataset.n; renderPF(); } };
   $("segF").onclick = e => { if (e.target.dataset.f) { FQ = e.target.dataset.f; renderPF(); } };
-  $("perf").onclick = e => { const tr = e.target.closest("tr[data-k]"); if (tr) { const k = tr.dataset.k.split("_"); N = +k[0].slice(1); FQ = k[1]; renderPF(); } };
+  $("perf").onclick = e => { const tr = e.target.closest("tr[data-k]"); if (tr) { const k = tr.dataset.k.split("_"); N = +k[0].slice(1); FQ = k[1]; renderPF(); const h = $("curveH"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); } };
   const secs = [...new Set(D.stocks.map(x => x.sec))].sort();
   $("fsec").innerHTML = '<option value="">All sectors</option>' + secs.map(s => '<option>' + esc(s) + '</option>').join("");
   ["q", "fsec", "ftr", "fel"].forEach(id => $(id).oninput = () => { PG = 0; renderUni(); });
@@ -242,7 +242,7 @@ function renderPerf() {
   }));
   $("perf").innerHTML = t;
   const P0 = PK();
-  $("perfInfo").textContent = "each model starts with " + rs(CF.capital) + " \u00B7 tracked from " + dfmt(P0 ? P0.start : null) + " \u00B7 after costs \u00B7 click a row to open it";
+  $("perfInfo").textContent = "each model starts with " + rs(CF.capital) + " \u00B7 tracked from " + dfmt(P0 ? P0.start : null) + " \u00B7 after costs \u00B7 click a row to open that portfolio (holdings, trades, curve)";
   $("perfNote").textContent = "Drawdown = fall from the model's highest value so far. Returns are model results marked at the EOD close and are not a guarantee of future returns.";
 }
 
