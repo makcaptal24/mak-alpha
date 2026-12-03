@@ -39,6 +39,7 @@ th{background:var(--navy);color:#fff;text-align:left;padding:8px 8px;font-size:1
 th.s{cursor:pointer}
 td{padding:7px 8px;white-space:nowrap;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13px}
 tr.hl:hover{background:#F0F6F9}
+tr.clk{cursor:pointer}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 .sym{font-weight:700;color:var(--navy)}.sub{color:var(--muted);font-size:11.5px}
 .b{display:inline-block;min-width:50px;text-align:center;border-radius:5px;padding:2px 8px;font-weight:700;font-size:12px;color:#fff}
@@ -62,7 +63,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}
 .pager button{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:6px 12px;font-weight:600;cursor:pointer}
 .det td{background:#F8FAFB;font-size:12.5px}
-.det .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.det .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px}
+.det .g div{overflow-wrap:anywhere}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:4px 0}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
 details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--navy)}
@@ -165,7 +167,7 @@ const D = {"meta":{"data_date":"2026-12-02","generated":"02 Dec 2026, 16:02","un
 const S = {}; D.stocks.forEach(x => S[x.s] = x);
 const BC = ["#004964", "#00713B", "#3E8E9E", "#C5702B", "#8A97A0"];
 const BN = D.buckets;
-let N = 10, FQ = "monthly", PG = 0, SORT = "rk", DIR = 1, OPEN = null;
+let N = 10, FQ = "monthly", PG = 0, SORT = "rk", DIR = 1, OPEN = null, OPENP = null;
 const $ = id => document.getElementById(id);
 const fm = (x, d = 1) => (x == null || isNaN(x)) ? "–" : Number(x).toFixed(d);
 const pc = (x, d = 1) => x == null ? "–" : (x * 100).toFixed(d) + "%";
@@ -215,6 +217,8 @@ function header() {
   $("nodata").innerHTML = m.no_pledge_data ? '<p>Promoter pledge data is available only when a Screener export is placed in the screener_export folder; for ' + m.no_pledge_data + ' stocks it is currently not available and is skipped in the score and filters.</p>' : "";
   $("segN").innerHTML = CF.sizes.map(n => '<button data-n="' + n + '">Top ' + n + '</button>').join("");
   $("segF").innerHTML = CF.freqs.map(n => '<button data-f="' + n + '">' + (FN[n] || n) + '</button>').join("");
+  const openP = e => { const tr = e.target.closest("tr[data-p]"); if (!tr) return; const k = tr.dataset.p, kk = (k.startsWith("h:") || k.startsWith("d:") || k.startsWith("c:")) ? k : "h:" + k; OPENP = OPENP === kk ? null : kk; renderPF(); };
+  $("desk").onclick = openP; $("closed").onclick = openP; $("pf").onclick = e => { const tr = e.target.closest("tr[data-p]"); if (!tr) return; const k = "h:" + tr.dataset.p; OPENP = OPENP === k ? null : k; renderPF(); };
   $("segN").onclick = e => { if (e.target.dataset.n) { N = +e.target.dataset.n; renderPF(); } };
   $("segF").onclick = e => { if (e.target.dataset.f) { FQ = e.target.dataset.f; renderPF(); } };
   $("perf").onclick = e => { const tr = e.target.closest("tr[data-k]"); if (tr) { const k = tr.dataset.k.split("_"); N = +k[0].slice(1); FQ = k[1]; renderPF(); } };
@@ -270,6 +274,12 @@ function renderCurve(P) {
   $("curveInfo").textContent = "Top " + N + " \u00B7 " + (FN[FQ] || FQ) + " \u00B7 " + nav.length + " daily points";
 }
 
+function detailRow(x, cs) {
+      const m = x.m;
+      return '<tr class="det"><td colspan="'+cs+'"><div class="g"><div>ROE avg <b>' + pc(m.roe_avg) + '</b></div><div>ROA <b>' + pc(m.roa_latest) + '</b></div><div>Interest cover <b>' + fm(m.int_cov, 1) + 'x</b></div><div>Sales CAGR <b>' + pc(m.rev_cagr) + '</b></div><div>Profit CAGR <b>' + pc(m.pat_cagr) + '</b></div><div>Profit YoY <b>' + pc(m.pat_yoy) + '</b></div><div>EPS CAGR <b>' + pc(m.eps_cagr) + '</b></div><div>Op. margin <b>' + pc(m.op_margin) + '</b></div><div>EV/Sales <b>' + fm(m.ev_sales, 1) + '</b></div><div>Cash runway <b>' + (m.runway == null ? "n/a" : (m.runway >= 99 ? "no burn" : fm(m.runway, 1) + " yrs")) + '</b></div><div>Piotroski <b>' + (m.piotroski == null ? "n/a" : fm(m.piotroski, 0)) + '</b></div><div>EPS YoY <b>' + pc(m.eps_yoy) + '</b></div><div>Sales YoY <b>' + pc(m.rev_yoy) + '</b></div><div>Cash flow <b>' + (m.cfo_never_neg == null ? "n/a" : (m.cfo_never_neg ? "never negative" : "had a negative year") + (m.cfo_rising ? ", rising" : ", not rising")) + '</b></div><div>FCF/PAT <b>' + fm(m.fcf_pat, 2) + '</b></div><div>P/B <b>' + fm(m.pb, 2) + '</b></div><div>EV/EBITDA <b>' + fm(m.ev_ebitda, 1) + '</b></div><div>Earnings yield - G-Sec <b>' + pc(m.ey_spread) + '</b></div><div>Promoter <b>' + fm(m.promoter, 1) + '%</b></div><div>Pledge <b>' + (m.pledge == null ? "n/a" : fm(m.pledge, 1) + "%") + '</b></div><div>Years of data <b>' + x.yrs + '</b></div><div>Data coverage <b>' + Math.round(x.cov * 100) + '%</b></div><div>CMP <b>' + inr(x.p) + '</b></div></div>' +
+        (x.fr.length ? '<div class="alert" style="margin-top:8px"><b>Why rejected:</b> ' + esc(x.fr.join("; ")) + '</div>' : '') + (x.notes.length ? '<div class="sub" style="margin-top:6px">' + esc(x.notes.join(" · ")) + '</div>' : '') + '</td></tr>';
+}
+
 function renderPF() {
   [...$("segN").children].forEach(b => b.classList.toggle("on", +b.dataset.n === N));
   [...$("segF").children].forEach(b => b.classList.toggle("on", b.dataset.f === FQ));
@@ -285,8 +295,9 @@ function renderPF() {
   h += '<div class="card tw"><table><tr><th>Date</th><th>Action</th><th>Stock</th><th class="n">Price</th><th class="n">Qty</th><th class="n">P&amp;L \u20B9</th><th class="n">P&amp;L %</th><th>Reason</th></tr>';
   if (!P.events.length) h += '<tr><td colspan="8" class="sub">No trades yet.</td></tr>';
   P.events.slice(0, 15).forEach(e => {
-    h += '<tr class="hl"><td>' + dfmt(e.d) + '</td><td><span class="b ' + e.a + '">' + e.a + '</span></td><td><span class="sym">' + esc(e.s) + '</span><div class="sub">' + esc(e.n || "") + '</div></td><td class="n">' + inr(e.p) + '</td><td class="n">' + e.q + '</td>' +
+    h += '<tr class="hl clk" data-p="d:' + esc(e.s) + '"><td>' + dfmt(e.d) + '</td><td><span class="b ' + e.a + '">' + e.a + '</span></td><td><span class="sym">' + esc(e.s) + '</span><div class="sub">' + esc(e.n || "") + '</div></td><td class="n">' + inr(e.p) + '</td><td class="n">' + e.q + '</td>' +
       '<td class="n ' + cl(e.pnl) + '">' + (e.a === "EXIT" ? rsS(e.pnl) : "\u2013") + '</td><td class="n ' + cl(e.pct) + '">' + (e.a === "EXIT" ? pcs(e.pct) : "\u2013") + '</td><td>' + esc(e.why) + '</td></tr>';
+    if (OPENP === "d:" + e.s) h += S[e.s] ? detailRow(S[e.s], 8) : '<tr class="det"><td colspan="8" class="sub">No detail available for this stock today.</td></tr>';
   });
   $("desk").innerHTML = h + "</table></div>";
 
@@ -295,9 +306,10 @@ function renderPF() {
   const secs = {}; let ssc = 0, sw = 0;
   P.holdings.forEach(x => {
     const s = S[x.s];
-    t += '<tr class="hl"><td><span class="sym">' + esc(x.s) + '</span><div class="sub">' + esc(x.n) + '</div></td><td class="n">' + x.q + '</td><td>' + dfmt(x.ed) + '</td><td class="n">' + inr(x.ep) + '</td><td class="n">' + inr(x.px) + '</td>' +
+    t += '<tr class="hl clk" data-p="' + esc(x.s) + '"><td><span class="sym">' + esc(x.s) + '</span><div class="sub">' + esc(x.n) + '</div></td><td class="n">' + x.q + '</td><td>' + dfmt(x.ed) + '</td><td class="n">' + inr(x.ep) + '</td><td class="n">' + inr(x.px) + '</td>' +
       '<td class="n">' + rs(x.cost) + '</td><td class="n">' + rs(x.val) + '</td><td class="n ' + cl(x.pnl) + '">' + rsS(x.pnl) + '</td><td class="n ' + cl(x.pct) + '">' + pcs(x.pct) + '</td><td class="n">' + inr(x.sl) + '</td>' +
       '<td class="n">' + fm(x.w, 1) + '</td><td class="n">' + (x.rk || "\u2013") + '</td><td class="n">' + scoreChip(x.sc) + '</td><td>' + (s ? mini(s) : "") + '</td></tr>';
+    if (OPENP === "h:" + x.s) t += s ? detailRow(s, 14) : '<tr class="det"><td colspan="14" class="sub">No detail available for this stock in today\u2019s universe.</td></tr>';
     secs[x.sec || "Other"] = (secs[x.sec || "Other"] || 0) + x.w; if (x.sc != null) { ssc += x.sc * x.w; sw += x.w; }
   });
   const cw = P.value ? 100 * P.cash / P.value : 0; if (P.vac > 0 || cw > 0.5) secs["Cash"] = cw;
@@ -311,8 +323,9 @@ function renderPF() {
   let c = '<table><tr><th>Stock</th><th>Entry</th><th>Exit</th><th class="n">Qty</th><th class="n">Entry \u20B9</th><th class="n">Exit \u20B9</th><th class="n">P&amp;L \u20B9</th><th class="n">P&amp;L %</th><th>Exit reason</th></tr>';
   if (!P.closed.length) c += '<tr><td colspan="9" class="sub">No closed trades yet.</td></tr>';
   P.closed.slice(0, 20).forEach(e => {
-    c += '<tr class="hl"><td><span class="sym">' + esc(e.s) + '</span><div class="sub">' + esc(e.n || "") + '</div></td><td>' + dfmt(e.ed) + '</td><td>' + dfmt(e.d) + '</td><td class="n">' + e.q + '</td><td class="n">' + inr(e.ep) + '</td><td class="n">' + inr(e.p) + '</td>' +
+    c += '<tr class="hl clk" data-p="c:' + esc(e.s) + '"><td><span class="sym">' + esc(e.s) + '</span><div class="sub">' + esc(e.n || "") + '</div></td><td>' + dfmt(e.ed) + '</td><td>' + dfmt(e.d) + '</td><td class="n">' + e.q + '</td><td class="n">' + inr(e.ep) + '</td><td class="n">' + inr(e.p) + '</td>' +
       '<td class="n ' + cl(e.pnl) + '">' + rsS(e.pnl) + '</td><td class="n ' + cl(e.pct) + '">' + pcs(e.pct) + '</td><td>' + esc(e.why) + '</td></tr>';
+    if (OPENP === "c:" + e.s) c += S[e.s] ? detailRow(S[e.s], 9) : '<tr class="det"><td colspan="8" class="sub">No detail available for this stock today.</td></tr>';
   });
   $("closed").innerHTML = c + "</table>";
 }
@@ -339,11 +352,7 @@ function renderUni() {
     t += '<tr class="hl" data-o="' + esc(x.s) + '" style="cursor:pointer"><td class="n">' + (x.rk || "–") + '</td><td><span class="sym">' + esc(x.s) + '</span><div class="sub">' + esc(x.n) + '</div></td><td>' + esc(x.sec) + '<div class="sub">' + x.tr + '</div></td>' +
       '<td class="n">' + cr(x.mc) + '</td><td class="n">' + scoreChip(x.sc) + '</td><td>' + mini(x) + '</td><td class="n">' + pc(x.m.roce_avg) + '</td><td class="n">' + fm(x.m.de, 2) + '</td><td class="n">' + fm(x.m.cfo_pat, 2) + '</td><td class="n">' + fm(x.m.pe, 1) + '</td><td class="n">' + fm(x.m.peg, 2) + '</td>' +
       '<td>' + (x.el ? '<span class="pos">Eligible</span>' : '<span class="neg">Rejected</span>') + (x.sv && x.sv.length ? '<div>' + x.sv.map(t => '<span class="tg">' + esc(t) + '</span>').join("") + '</div>' : '') + '</td></tr>';
-    if (OPEN === x.s) {
-      const m = x.m;
-      t += '<tr class="det"><td></td><td colspan="11"><div class="g"><div>ROE avg <b>' + pc(m.roe_avg) + '</b></div><div>ROA <b>' + pc(m.roa_latest) + '</b></div><div>Interest cover <b>' + fm(m.int_cov, 1) + 'x</b></div><div>Sales CAGR <b>' + pc(m.rev_cagr) + '</b></div><div>Profit CAGR <b>' + pc(m.pat_cagr) + '</b></div><div>Profit YoY <b>' + pc(m.pat_yoy) + '</b></div><div>EPS CAGR <b>' + pc(m.eps_cagr) + '</b></div><div>Op. margin <b>' + pc(m.op_margin) + '</b></div><div>EV/Sales <b>' + fm(m.ev_sales, 1) + '</b></div><div>Cash runway <b>' + (m.runway == null ? "n/a" : (m.runway >= 99 ? "no burn" : fm(m.runway, 1) + " yrs")) + '</b></div><div>Piotroski <b>' + (m.piotroski == null ? "n/a" : fm(m.piotroski, 0)) + '</b></div><div>EPS YoY <b>' + pc(m.eps_yoy) + '</b></div><div>Sales YoY <b>' + pc(m.rev_yoy) + '</b></div><div>Cash flow <b>' + (m.cfo_never_neg == null ? "n/a" : (m.cfo_never_neg ? "never negative" : "had a negative year") + (m.cfo_rising ? ", rising" : ", not rising")) + '</b></div><div>FCF/PAT <b>' + fm(m.fcf_pat, 2) + '</b></div><div>P/B <b>' + fm(m.pb, 2) + '</b></div><div>EV/EBITDA <b>' + fm(m.ev_ebitda, 1) + '</b></div><div>Earnings yield - G-Sec <b>' + pc(m.ey_spread) + '</b></div><div>Promoter <b>' + fm(m.promoter, 1) + '%</b></div><div>Pledge <b>' + (m.pledge == null ? "n/a" : fm(m.pledge, 1) + "%") + '</b></div><div>Years of data <b>' + x.yrs + '</b></div><div>Data coverage <b>' + Math.round(x.cov * 100) + '%</b></div><div>CMP <b>' + inr(x.p) + '</b></div></div>' +
-        (x.fr.length ? '<div class="alert" style="margin-top:8px"><b>Why rejected:</b> ' + esc(x.fr.join("; ")) + '</div>' : '') + (x.notes.length ? '<div class="sub" style="margin-top:6px">' + esc(x.notes.join(" · ")) + '</div>' : '') + '</td></tr>';
-    }
+    if (OPEN === x.s) t += detailRow(x, 12);
   });
   $("uni").innerHTML = t;
   $("uni").onclick = e => {
