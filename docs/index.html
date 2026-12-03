@@ -182,7 +182,7 @@ const D = {"meta":{"data_date":"2026-12-03","generated":"03 Dec 2026, 14:34","un
 const S = {}; D.stocks.forEach(x => S[x.s] = x);
 const BC = ["#004964", "#00713B", "#3E8E9E", "#C5702B", "#8A97A0"];
 const BN = D.buckets;
-let N = 10, FQ = "monthly", PG = 0, SORT = "rk", DIR = 1, OPEN = null, OPENP = null;
+let N = 5, FQ = "weekly", PG = 0, SORT = "rk", DIR = 1, OPEN = null, OPENP = null;
 const $ = id => document.getElementById(id);
 const fm = (x, d = 1) => (x == null || isNaN(x)) ? "–" : Number(x).toFixed(d);
 const pc = (x, d = 1) => x == null ? "–" : (x * 100).toFixed(d) + "%";
