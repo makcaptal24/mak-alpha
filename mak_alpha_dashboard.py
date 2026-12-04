@@ -1412,7 +1412,7 @@ td{{padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}}.n{{
 </style></head><body><div class="wm"><img src="data:image/png;base64,{logo}"></div>
 <header><div class="hd"><img src="data:image/png;base64,{logo}"><div style="flex:1"><h1>MAK Alpha &middot; Performance Report</h1>
 <div class="tag">Growing Wealth Together</div></div><div class="sub">Data as of {meta['data_date']} &middot; generated {meta['generated']}</div></div></header>
-<div class="wrap"><p class="noprint" style="margin-top:14px"><a class="btn" href="MAK_Alpha_Report_Card.pdf" download>Download report card (PDF)</a><a class="btn o" href="./">Back to dashboard</a></p>
+<div class="wrap"><p class="noprint" style="margin-top:14px"><a class="btn" href="MAK_Alpha_Report_Card.pdf" download>Download report card (PDF)</a><a class="btn o" href="./">Back to dashboard</a><a class="btn o" id="shr" href="#" style="display:none">Share</a></p>
 <h2>Total running P&amp;L (profit or loss) by rebalance type</h2><div class="cards">""")
     for s in summ:
         h.append(f"""<div class="card"><div class="sub">{FN.get(s['freq'], s['freq'])} rebalance &middot; {len(s['models'])} models &middot; capital {_inr_grp(s['capital'])}</div>
@@ -1466,7 +1466,11 @@ td{{padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}}.n{{
         h.append("</table></div>")
     h.append("</div>")
     h.append("""<p class="note">Model portfolios are hypothetical, built from end-of-day prices after 0.1% cost per side, and are for information only. Past performance does not guarantee future results.
-MAK Capital is not a SEBI registered investment advisor. Please consult your own advisor before acting on anything here. AMFI Registered Mutual Fund Distributor (ARN 122685).</p></div></body></html>""")
+MAK Capital is not a SEBI registered investment advisor. Please consult your own advisor before acting on anything here. AMFI Registered Mutual Fund Distributor (ARN 122685).</p></div>
+<script>(function(){if(location.protocol==="file:")return;var b=document.getElementById("shr");if(!b)return;b.style.display="inline-block";
+b.onclick=function(e){e.preventDefault();var u=location.href.split("#")[0],t="MAK Alpha performance report by MAK Capital";
+if(navigator.share){navigator.share({title:"MAK Alpha report",text:t,url:u}).catch(function(){});}
+else{window.open("https://wa.me/?text="+encodeURIComponent(t+"\\n"+u),"_blank");}};})();</script></body></html>""")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("".join(h))
 

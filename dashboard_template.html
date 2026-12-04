@@ -91,6 +91,11 @@ tr.sel td{background:#E6F1F5;font-weight:600}
 .tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .tot .card .big{font-size:22px;font-weight:700;margin:2px 0}
 .tot .card.all{border-color:var(--copper)}
+.sharebox{display:inline-block;position:relative;margin:0 8px 6px 0}
+.sharemenu{display:none;position:absolute;left:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:30;min-width:190px;overflow:hidden}
+.sharemenu.open{display:block}.sharemenu a,.sharemenu button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;background:#fff;color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;border-bottom:1px solid var(--line)}
+.sharemenu a:last-child,.sharemenu button:last-child{border-bottom:0}.sharemenu a:hover,.sharemenu button:hover{background:#F0F6F9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
 .rbtn{display:inline-block;padding:7px 13px;border-radius:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;font-size:12.5px;margin:0 8px 6px 0}
 .rbtn.o{background:#fff;color:var(--navy);border:1px solid var(--navy)}
 @media print{.ctl,.filters,.pager{display:none}.wm img{opacity:.06}}
@@ -320,7 +325,19 @@ function renderTotals() {
   h += '<div class="card all"><div class="sub">All models together \u00B7 capital ' + rs(gc) + '</div><div class="big ' + cl(gp) + '">' + rsS(gp) + '</div><div class="' + cl(gp) + '"><b>' + pcs(gc ? gp / gc : 0) + '</b> <span class="sub">on capital</span></div><div class="sub" style="margin-top:4px">Realised <b class="' + cl(gr) + '">' + rsS(gr) + '</b> \u00B7 Unrealised <b class="' + cl(gu) + '">' + rsS(gu) + '</b></div></div>';
   $("tot").innerHTML = h;
   $("totInfo").textContent = "profit in green, loss in red \u00B7 all models of each rebalance type added together";
-  $("repLinks").innerHTML = D.meta.demo ? "" : '<a class="rbtn" href="report.html">Open performance report</a><a class="rbtn o" href="MAK_Alpha_Report_Card.pdf" download>Download report card (PDF)</a>';
+  const canShare = !D.meta.demo && location.protocol !== "file:";
+  $("repLinks").innerHTML = D.meta.demo ? "" : '<a class="rbtn" href="report.html">Open performance report</a><a class="rbtn o" href="MAK_Alpha_Report_Card.pdf" download>Download report card (PDF)</a>' +
+    (canShare ? '<span class="sharebox"><button class="rbtn o" id="shBtn" type="button" style="cursor:pointer;font-family:inherit">Share this page</button><div class="sharemenu" id="shMenu">' +
+      '<a id="shWa" target="_blank" rel="noopener">Share on WhatsApp</a><button type="button" id="shCopy">Copy link</button>' + (navigator.share ? '<button type="button" id="shMore">More apps\u2026</button>' : "") + '</div></span>' : "");
+  if (canShare) {
+    const url = location.href.split("#")[0], txt = "MAK Alpha | Fundamental Rebalance Dashboard by MAK Capital (updated " + (D.meta.generated || D.meta.data_date) + ")";
+    $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(txt + "\n" + url);
+    const toast = m => { let t = $("toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); } t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1800); };
+    $("shBtn").onclick = e => { e.stopPropagation(); $("shMenu").classList.toggle("open"); };
+    document.addEventListener("click", () => $("shMenu") && $("shMenu").classList.remove("open"));
+    $("shCopy").onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (_) { const i = document.createElement("input"); i.value = url; document.body.appendChild(i); i.select(); try { document.execCommand("copy"); toast("Link copied"); } catch (__) { toast(url); } i.remove(); } };
+    if ($("shMore")) $("shMore").onclick = () => navigator.share({ title: "MAK Alpha Dashboard", text: txt, url }).catch(() => {});
+  }
 }
 
 function renderPF() {
