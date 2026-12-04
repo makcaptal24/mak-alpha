@@ -1308,7 +1308,7 @@ def screener_age_days():
 def make_meta(a_demo, universe_total, symbols, prices, cache, rows, surv, data_date):
     mcap_ok = sum(1 for s in symbols if s in cache and s in prices and (cache[s].get("shares") or 0) and
                   prices[s]["last"] * cache[s]["shares"] / 1e7 >= MIN_MCAP_CR)
-    return dict(data_date=str(data_date), generated=dt.datetime.now().strftime("%d %b %Y, %H:%M"),
+    return dict(data_date=str(data_date), generated=dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %I:%M %p") + " IST",
                 universe_total=universe_total, mcap_ok=mcap_ok, scored=len(rows),
                 eligible=sum(1 for r in rows if r["el"]), demo=bool(a_demo),
                 screener_age=screener_age_days(),

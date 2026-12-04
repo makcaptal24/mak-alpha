@@ -104,7 +104,7 @@ tr.sel td{background:#E6F1F5;font-weight:600}
   <img alt="MAK Capital" src="data:image/png;base64,__LOGO__">
   <div class="t"><h1>MAK ALPHA &nbsp;|&nbsp; Fundamental Rebalance Dashboard</h1>
   <div class="tag">Growing Wealth Together</div></div>
-  <div><span class="chip" id="dd"></span></div>
+  <div style="text-align:right"><span class="chip" id="dd"></span><div class="sub" id="upd" style="margin-top:5px"></div></div>
 </div></header>
 
 <div class="wrap">
@@ -219,6 +219,7 @@ function top5Card() {
 function header() {
   const m = D.meta;
   $("dd").textContent = "EOD data as on " + dfmt(m.data_date);
+  $("upd").textContent = m.generated ? "Last updated " + m.generated : "";
   if (m.demo) $("demo").innerHTML = '<div class="demo">DEMO DATA &mdash; synthetic stocks and simulated history, created only to preview the layout. Not real market data or real returns. Do not act on or forward this.</div>';
   const st = m.surv_status || {}, nm = {asm: "ASM", gsm: "GSM", bands: "2%/5% price-band"};
   const bad = Object.keys(nm).filter(k => !st[k] || st[k].state !== "ok");
