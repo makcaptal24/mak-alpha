@@ -227,3 +227,18 @@ date,portfolio,action,symbol,price,qty,pnl_rs,reason
 2026-12-03,N10_weekly,EXIT,HINDZINC,546.55,458,393.35,Exit criteria: rank slipped to #21 (beyond #20)
 2026-12-03,N10_monthly,EXIT,HINDZINC,546.55,458,393.35,Exit criteria: rank slipped to #21 (beyond #20)
 2026-12-03,N10_quarterly,EXIT,HINDZINC,546.55,458,393.35,Exit criteria: rank slipped to #21 (beyond #20)
+2026-12-08,N5_weekly,EXIT,MANORAMA,1790.9,268,-19202.15,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N5_monthly,EXIT,MANORAMA,1790.9,268,-19202.15,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N5_quarterly,EXIT,MANORAMA,1790.9,268,-19202.15,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N10_weekly,EXIT,MANORAMA,1790.9,134,-9601.07,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N10_monthly,EXIT,MANORAMA,1790.9,134,-9601.07,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N10_quarterly,EXIT,MANORAMA,1790.9,134,-9601.07,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N15_weekly,EXIT,MANORAMA,1790.9,89,-6376.83,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N15_monthly,EXIT,MANORAMA,1790.9,89,-6376.83,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N15_quarterly,EXIT,MANORAMA,1790.9,89,-6376.83,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N20_weekly,EXIT,MANORAMA,1790.9,67,-4800.54,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N20_monthly,EXIT,MANORAMA,1790.9,67,-4800.54,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N20_quarterly,EXIT,MANORAMA,1790.9,67,-4800.54,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N25_weekly,EXIT,MANORAMA,1790.9,53,-3797.44,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N25_monthly,EXIT,MANORAMA,1790.9,53,-3797.44,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-08,N25_quarterly,EXIT,MANORAMA,1790.9,53,-3797.44,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
