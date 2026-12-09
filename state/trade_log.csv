@@ -242,3 +242,65 @@ date,portfolio,action,symbol,price,qty,pnl_rs,reason
 2026-12-08,N25_weekly,EXIT,MANORAMA,1790.9,53,-3797.44,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
 2026-12-08,N25_monthly,EXIT,MANORAMA,1790.9,53,-3797.44,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
 2026-12-08,N25_quarterly,EXIT,MANORAMA,1790.9,53,-3797.44,Exit criteria: CFO/PAT 0.25 < 0.8; Operating cash flow negative in a past year
+2026-12-09,N5_weekly,EXIT,20MICRONS,173.02,2794,-16992.47,Exit criteria: rank slipped to #14 (beyond #10)
+2026-12-09,N5_weekly,BUY,JSLL,322.35,1546,,"Rebalance day: rank #3, score 86.8"
+2026-12-09,N5_weekly,BUY,ECLERX,1603.1,290,,"Rebalance day: rank #7, score 83.5"
+2026-12-09,N5_monthly,EXIT,20MICRONS,173.02,2794,-16992.47,Exit criteria: rank slipped to #14 (beyond #10)
+2026-12-09,N5_quarterly,EXIT,20MICRONS,173.02,2794,-16992.47,Exit criteria: rank slipped to #14 (beyond #10)
+2026-12-09,N10_weekly,EXIT,PWL,147.16,1829,18960.02,Exit criteria: rank slipped to #24 (beyond #20)
+2026-12-09,N10_weekly,EXIT,MASTEK,1609.0,170,23838.3,Exit criteria: rank slipped to #33 (beyond #20)
+2026-12-09,N10_weekly,BUY,JSLL,322.35,782,,"Rebalance day: rank #3, score 86.8"
+2026-12-09,N10_weekly,BUY,ECLERX,1603.1,157,,"Rebalance day: rank #7, score 83.5"
+2026-12-09,N10_weekly,BUY,GILLETTE,7477.5,33,,"Rebalance day: rank #9, score 82.3"
+2026-12-09,N10_weekly,BUY,IOC,148.76,1695,,"Rebalance day: rank #11, score 82.1"
+2026-12-09,N10_monthly,EXIT,PWL,147.16,1829,18960.02,Exit criteria: rank slipped to #24 (beyond #20)
+2026-12-09,N10_monthly,EXIT,MASTEK,1609.0,170,23838.3,Exit criteria: rank slipped to #33 (beyond #20)
+2026-12-09,N10_quarterly,EXIT,PWL,147.16,1829,18960.02,Exit criteria: rank slipped to #24 (beyond #20)
+2026-12-09,N10_quarterly,EXIT,MASTEK,1609.0,170,23838.3,Exit criteria: rank slipped to #33 (beyond #20)
+2026-12-09,N15_weekly,EXIT,MASTEK,1609.0,113,15845.46,Exit criteria: rank slipped to #33 (beyond #30)
+2026-12-09,N15_weekly,EXIT,GULPOLY,153.97,1043,-6220.02,Exit criteria: rank slipped to #31 (beyond #30)
+2026-12-09,N15_weekly,EXIT,WAKEFIT,138.05,1237,3979.91,Exit criteria: rank slipped to #35 (beyond #30)
+2026-12-09,N15_weekly,EXIT,MAYURUNIQ,668.8,244,-3599.24,Exit criteria: rank slipped to #32 (beyond #30)
+2026-12-09,N15_weekly,BUY,JSLL,322.35,520,,"Rebalance day: rank #3, score 86.8"
+2026-12-09,N15_weekly,BUY,ECLERX,1603.1,104,,"Rebalance day: rank #7, score 83.5"
+2026-12-09,N15_weekly,BUY,GILLETTE,7477.5,22,,"Rebalance day: rank #9, score 82.3"
+2026-12-09,N15_weekly,BUY,IOC,148.76,1127,,"Rebalance day: rank #11, score 82.1"
+2026-12-09,N15_weekly,BUY,INFOBEAN,164.06,1022,,"Rebalance day: rank #12, score 81.6"
+2026-12-09,N15_monthly,EXIT,MASTEK,1609.0,113,15845.46,Exit criteria: rank slipped to #33 (beyond #30)
+2026-12-09,N15_monthly,EXIT,GULPOLY,153.97,1043,-6220.02,Exit criteria: rank slipped to #31 (beyond #30)
+2026-12-09,N15_monthly,EXIT,WAKEFIT,138.05,1237,3979.91,Exit criteria: rank slipped to #35 (beyond #30)
+2026-12-09,N15_monthly,EXIT,MAYURUNIQ,668.8,244,-3599.24,Exit criteria: rank slipped to #32 (beyond #30)
+2026-12-09,N15_quarterly,EXIT,MASTEK,1609.0,113,15845.46,Exit criteria: rank slipped to #33 (beyond #30)
+2026-12-09,N15_quarterly,EXIT,GULPOLY,153.97,1043,-6220.02,Exit criteria: rank slipped to #31 (beyond #30)
+2026-12-09,N15_quarterly,EXIT,WAKEFIT,138.05,1237,3979.91,Exit criteria: rank slipped to #35 (beyond #30)
+2026-12-09,N15_quarterly,EXIT,MAYURUNIQ,668.8,244,-3599.24,Exit criteria: rank slipped to #32 (beyond #30)
+2026-12-09,N20_weekly,EXIT,HONASA,552.35,231,2854.87,Exit criteria: rank slipped to #53 (beyond #40)
+2026-12-09,N20_weekly,EXIT,TIMEX,780.75,159,-924.7,Exit criteria: rank slipped to #51 (beyond #40)
+2026-12-09,N20_weekly,BUY,JSLL,322.35,389,,"Rebalance day: rank #3, score 86.8"
+2026-12-09,N20_weekly,BUY,ECLERX,1603.1,78,,"Rebalance day: rank #7, score 83.5"
+2026-12-09,N20_weekly,BUY,GILLETTE,7477.5,16,,"Rebalance day: rank #9, score 82.3"
+2026-12-09,N20_monthly,EXIT,HONASA,552.35,231,2854.87,Exit criteria: rank slipped to #53 (beyond #40)
+2026-12-09,N20_monthly,EXIT,TIMEX,780.75,159,-924.7,Exit criteria: rank slipped to #51 (beyond #40)
+2026-12-09,N20_quarterly,EXIT,HONASA,552.35,231,2854.87,Exit criteria: rank slipped to #53 (beyond #40)
+2026-12-09,N20_quarterly,EXIT,TIMEX,780.75,159,-924.7,Exit criteria: rank slipped to #51 (beyond #40)
+2026-12-09,N25_weekly,EXIT,HONASA,552.35,185,2286.37,Exit criteria: rank slipped to #53 (beyond #50)
+2026-12-09,N25_weekly,EXIT,TIMEX,780.75,127,-738.6,Exit criteria: rank slipped to #51 (beyond #50)
+2026-12-09,N25_weekly,EXIT,HEROMOTOCO,5435.0,18,1299.83,Exit criteria: rank slipped to #56 (beyond #50)
+2026-12-09,N25_weekly,EXIT,TIPSMUSIC,786.1,127,359.69,Exit criteria: rank slipped to #59 (beyond #50)
+2026-12-09,N25_weekly,EXIT,IGIL,487.35,202,-1490.98,Exit criteria: rank slipped to #60 (beyond #50)
+2026-12-09,N25_weekly,BUY,JSLL,322.35,311,,"Rebalance day: rank #3, score 86.8"
+2026-12-09,N25_weekly,BUY,ECLERX,1603.1,62,,"Rebalance day: rank #7, score 83.5"
+2026-12-09,N25_weekly,BUY,GILLETTE,7477.5,13,,"Rebalance day: rank #9, score 82.3"
+2026-12-09,N25_weekly,BUY,IOC,148.76,674,,"Rebalance day: rank #11, score 82.1"
+2026-12-09,N25_weekly,BUY,INFOBEAN,164.06,611,,"Rebalance day: rank #12, score 81.6"
+2026-12-09,N25_weekly,BUY,FMGOETZE,425.5,235,,"Rebalance day: rank #18, score 79.7"
+2026-12-09,N25_monthly,EXIT,HONASA,552.35,185,2286.37,Exit criteria: rank slipped to #53 (beyond #50)
+2026-12-09,N25_monthly,EXIT,TIMEX,780.75,127,-738.6,Exit criteria: rank slipped to #51 (beyond #50)
+2026-12-09,N25_monthly,EXIT,HEROMOTOCO,5435.0,18,1299.83,Exit criteria: rank slipped to #56 (beyond #50)
+2026-12-09,N25_monthly,EXIT,TIPSMUSIC,786.1,127,359.69,Exit criteria: rank slipped to #59 (beyond #50)
+2026-12-09,N25_monthly,EXIT,IGIL,487.35,202,-1490.98,Exit criteria: rank slipped to #60 (beyond #50)
+2026-12-09,N25_quarterly,EXIT,HONASA,552.35,185,2286.37,Exit criteria: rank slipped to #53 (beyond #50)
+2026-12-09,N25_quarterly,EXIT,TIMEX,780.75,127,-738.6,Exit criteria: rank slipped to #51 (beyond #50)
+2026-12-09,N25_quarterly,EXIT,HEROMOTOCO,5435.0,18,1299.83,Exit criteria: rank slipped to #56 (beyond #50)
+2026-12-09,N25_quarterly,EXIT,TIPSMUSIC,786.1,127,359.69,Exit criteria: rank slipped to #59 (beyond #50)
+2026-12-09,N25_quarterly,EXIT,IGIL,487.35,202,-1490.98,Exit criteria: rank slipped to #60 (beyond #50)
