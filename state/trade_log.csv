@@ -304,3 +304,6 @@ date,portfolio,action,symbol,price,qty,pnl_rs,reason
 2026-12-09,N25_quarterly,EXIT,HEROMOTOCO,5435.0,18,1299.83,Exit criteria: rank slipped to #56 (beyond #50)
 2026-12-09,N25_quarterly,EXIT,TIPSMUSIC,786.1,127,359.69,Exit criteria: rank slipped to #59 (beyond #50)
 2026-12-09,N25_quarterly,EXIT,IGIL,487.35,202,-1490.98,Exit criteria: rank slipped to #60 (beyond #50)
+2026-12-10,N20_weekly,EXIT,UNIECOM,84.27,1450,-2871.51,Exit criteria: rank slipped to #41 (beyond #40)
+2026-12-10,N20_monthly,EXIT,UNIECOM,84.27,1450,-2871.51,Exit criteria: rank slipped to #41 (beyond #40)
+2026-12-10,N20_quarterly,EXIT,UNIECOM,84.27,1450,-2871.51,Exit criteria: rank slipped to #41 (beyond #40)
