@@ -983,7 +983,8 @@ def is_due(freq, last, today):
     if last is None:
         return True
     if freq == "weekly":
-        return (today - last).days >= 7
+        # Monday rebalance: the first run of each new calendar week (Monday, or the next trading day if Monday was a holiday)
+        return today.isocalendar()[:2] != last.isocalendar()[:2]
     if freq == "fortnightly":
         return (today - last).days >= 14
     if freq == "quarterly":
@@ -995,7 +996,7 @@ def next_date(freq, last):
     if last is None:
         return None
     if freq == "weekly":
-        return last + dt.timedelta(days=7)
+        return last + dt.timedelta(days=7 - last.weekday())     # the coming Monday
     if freq == "fortnightly":
         return last + dt.timedelta(days=14)
     if freq == "quarterly":

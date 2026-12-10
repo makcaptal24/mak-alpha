@@ -51,7 +51,7 @@ FLEXIBLE PORTFOLIO SIZE AND REBALANCE FREQUENCY
   Change them in CONFIG at the top of mak_alpha_dashboard.py (PORTFOLIO_SIZES, FREQUENCIES), or on the
   command line:
          py mak_alpha_dashboard.py --sizes 5,10,12,30 --freqs monthly,quarterly
-  Frequencies: weekly (every 7 days), fortnightly (14 days), monthly (new calendar month),
+  Frequencies: weekly (every Monday - first trading day of the week), fortnightly (14 days), monthly (new calendar month),
   quarterly (new calendar quarter). A new size or frequency starts as a fresh model on the day you add it.
   Capital per model is Rs 25,00,000 (INITIAL_CAPITAL; or --capital 1000000 for new models).
   Set START_IMMEDIATELY = False if a new model should wait in cash for its first rebalance day.
