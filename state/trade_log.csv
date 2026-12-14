@@ -307,3 +307,4 @@ date,portfolio,action,symbol,price,qty,pnl_rs,reason
 2026-12-10,N20_weekly,EXIT,UNIECOM,84.27,1450,-2871.51,Exit criteria: rank slipped to #41 (beyond #40)
 2026-12-10,N20_monthly,EXIT,UNIECOM,84.27,1450,-2871.51,Exit criteria: rank slipped to #41 (beyond #40)
 2026-12-10,N20_quarterly,EXIT,UNIECOM,84.27,1450,-2871.51,Exit criteria: rank slipped to #41 (beyond #40)
+2026-12-14,N20_weekly,BUY,JPOLYINVST,906.45,136,,"Rebalance day: rank #1, score 100.0"
