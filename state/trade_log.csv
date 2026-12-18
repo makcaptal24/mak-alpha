@@ -342,3 +342,6 @@ date,portfolio,action,symbol,price,qty,pnl_rs,reason
 2026-12-16,N25_weekly,EXIT,UNIECOM,82.41,1160,-4452.65,Exit criteria: rank slipped to #53 (beyond #50)
 2026-12-16,N25_monthly,EXIT,UNIECOM,82.41,1160,-4452.65,Exit criteria: rank slipped to #53 (beyond #50)
 2026-12-16,N25_quarterly,EXIT,UNIECOM,82.41,1160,-4452.65,Exit criteria: rank slipped to #53 (beyond #50)
+2026-12-18,N20_weekly,EXIT,HINDZINC,546.8,229,253.87,Exit criteria: rank slipped to #42 (beyond #40)
+2026-12-18,N20_monthly,EXIT,HINDZINC,546.8,229,253.87,Exit criteria: rank slipped to #42 (beyond #40)
+2026-12-18,N20_quarterly,EXIT,HINDZINC,546.8,229,253.87,Exit criteria: rank slipped to #42 (beyond #40)
