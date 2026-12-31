@@ -364,3 +364,11 @@ date,portfolio,action,symbol,price,qty,pnl_rs,reason
 2026-12-21,N25_weekly,BUY,JPOLYINVST,1050.95,93,,"Rebalance day: rank #1, score 100.0"
 2026-12-22,N10_weekly,EXIT,IOC,145.09,1695,-6718.73,Exit criteria: rank slipped to #21 (beyond #20)
 2026-12-28,N10_weekly,BUY,SAKSOFT,142.0,1728,,"Rebalance day: rank #7, score 87.9"
+2026-12-30,N5_weekly,EXIT,CANFINHOME,715.9,638,-43478.71,Exit criteria: rank slipped to #11 (beyond #10)
+2026-12-30,N5_weekly,EXIT,JSLL,221.4,1546,-156909.34,Stop-loss 20% hit (entry 322.35 -> 221.40)
+2026-12-30,N5_monthly,EXIT,CANFINHOME,715.9,638,-43478.71,Exit criteria: rank slipped to #11 (beyond #10)
+2026-12-30,N5_quarterly,EXIT,CANFINHOME,715.9,638,-43478.71,Exit criteria: rank slipped to #11 (beyond #10)
+2026-12-30,N10_weekly,EXIT,JSLL,221.4,782,-79368.11,Stop-loss 20% hit (entry 322.35 -> 221.40)
+2026-12-30,N15_weekly,EXIT,JSLL,221.4,520,-52776.75,Stop-loss 20% hit (entry 322.35 -> 221.40)
+2026-12-30,N20_weekly,EXIT,JSLL,221.4,389,-39481.07,Stop-loss 20% hit (entry 322.35 -> 221.40)
+2026-12-30,N25_weekly,EXIT,JSLL,221.4,311,-31564.56,Stop-loss 20% hit (entry 322.35 -> 221.40)
